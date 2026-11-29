@@ -66,4 +66,4 @@ Without `ndk.enabled`, native crashes in release builds are recorded but stay un
 
 ## Check that the upload happened
 
-Run a release build and read the Gradle output for the `uploadBugsee<Variant>Mapping` task and, with the native upload on, `uploadBugsee<Variant>Native`. If the native task is missing, `ndk.enabled` is not set. The native crash detector must also be on the classpath: `(cd android && ./gradlew :app:dependencies | grep bugsee-android-ndk)`. The general Android side is described in [Android crashes](/sdk/android/issue-detection/crashes).
+Run a release build and read the Gradle output for the `uploadBugsee<Variant>Mapping` task and, with the native upload on, `uploadBugsee<Variant>Native`. If the native task is missing, `ndk.enabled` is not set, or the variant is debuggable (the native upload covers non-debuggable variants only; `ndk.allBuildTypes` widens it). The native crash detector must also be on the classpath: `(cd android && ./gradlew :app:dependencies | grep bugsee-android-ndk)`. The general Android side is described in [Android crashes](/sdk/android/issue-detection/crashes).
