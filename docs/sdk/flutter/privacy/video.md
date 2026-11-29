@@ -67,7 +67,7 @@ The [view hierarchy](/sdk/flutter/view-hierarchy#secure-views) records a `Bugsee
 - **iOS is verified in portrait only.** Secure regions were verified on Android emulators at three screen densities and on iOS simulators; they were not verified on a physical device.
 - A region with more than 2000 descendants is covered even when it is off screen.
 
-On Android, the SDK's own report screenshot captures Flutter's default `SurfaceView` from Android SDK 7.5.0, with the secure regions redacted. Earlier SDK versions produced a black screenshot. This release of the plugin uses Android SDK 7.6.0.
+On Android, the SDK's own report screenshot captures Flutter's default `SurfaceView` from Android SDK 7.5.0, with the secure regions redacted. Earlier SDK versions produced a black screenshot. This release of the plugin uses Android SDK 7.6.1.
 
 ## Android startup hold
 

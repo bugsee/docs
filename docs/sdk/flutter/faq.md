@@ -111,7 +111,7 @@ The Bugsee Gradle plugin is older than 4.1.0. Use 4.1.1. Versions 4.0.x needed a
 
 **17. No native crashes arrive from Android, and the build is green.**
 
-Either the `bugsee-android-ndk` artifact is not on the classpath (the plugin declares it: run `./gradlew :app:dependencies | grep bugsee-android-ndk`), or the `detect.crash-ndk` option is off. For readable native frames also turn on the native symbol upload: see [Symbolication: Android](/sdk/flutter/symbolication/android).
+Either the `bugsee-android-ndk` artifact is not on the classpath (the plugin declares it: run `(cd android && ./gradlew :app:dependencies | grep bugsee-android-ndk)`), or the `detect.crash-ndk` option is off. For readable native frames also turn on the native symbol upload: see [Symbolication: Android](/sdk/flutter/symbolication/android).
 
 <br />
 
