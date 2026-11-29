@@ -20,9 +20,7 @@ Opinionated wizard that scans your Flutter project and guides you through comple
 - User wants bug reporting, crash reporting, video recording, or network monitoring in Flutter
 - User mentions `bugsee_flutter`, Bugsee for Dart, or Bugsee Flutter plugin
 
-> **Version:** this skill describes the stable **9.x** SDK, and its links point to the 9.x docs. The 10.x beta has a different API: see [Migrating from 9.x to 10.x](https://docs.bugsee.com/sdk/flutter/migration/).
-
-> **Note:** Always verify against [docs.bugsee.com/sdk/flutter/v9/installation/](https://docs.bugsee.com/sdk/flutter/v9/installation/) before implementing. Install from **pub.dev** (`bugsee_flutter`). Do not add a git dependency on `github.com/bugsee/flutter-bugsee` — that repo is not the current package source.
+> **Note:** Always verify against [docs.bugsee.com/sdk/flutter/installation/](https://docs.bugsee.com/sdk/flutter/installation/) before implementing. Install from **pub.dev** (`bugsee_flutter`). Do not add a git dependency on `github.com/bugsee/flutter-bugsee` — that repo is not the current package source.
 
 ---
 
@@ -123,7 +121,7 @@ class MyApp extends StatelessWidget {
 > Replace `<android-app-token>` and `<ios-app-token>` with tokens from your Bugsee dashboard. It is common to use different app tokens for iOS and Android.
 
 **Key points:**
-- `HttpOverrides.global = Bugsee.defaultHttpOverrides;` is required to intercept Dart network requests (`dart:io` `HttpClient`, including `package:http`) — there is no default for it. Capture needs **both** this and the `monitorNetwork` launch option (default `true`); setting `monitorNetwork` to `false` disables capture regardless of the overrides ([network](https://docs.bugsee.com/sdk/flutter/v9/network/))
+- `HttpOverrides.global = Bugsee.defaultHttpOverrides;` is required to intercept Dart network requests (`dart:io` `HttpClient`, including `package:http`) — there is no default for it. Capture needs **both** this and the `monitorNetwork` launch option (default `true`); setting `monitorNetwork` to `false` disables capture regardless of the overrides ([network](https://docs.bugsee.com/sdk/flutter/network/))
 - `Bugsee.launch()` with `appRunCallback` ensures all errors in the app are captured in the proper zone
 
 ---
@@ -166,7 +164,7 @@ Common options (both platforms):
 | `maxRecordingTime` | `60` | Max recording duration (seconds) |
 | `wifiOnlyUpload` | `false` | Upload only on WiFi |
 
-Full options: [docs.bugsee.com/sdk/flutter/v9/configuration/](https://docs.bugsee.com/sdk/flutter/v9/configuration/)
+Full options: [docs.bugsee.com/sdk/flutter/configuration/](https://docs.bugsee.com/sdk/flutter/configuration/)
 
 ---
 
@@ -188,18 +186,18 @@ A Flutter release obfuscates Dart symbols, and the platform layers below it are 
 
 The Flutter integration downloads and invokes the [Bugsee CLI](https://github.com/bugsee/bugsee-for-ai/blob/main/skills/bugsee-cli/SKILL.md) for the upload; you can also run it directly from CI.
 
-Full workflow: [`bugsee-upload-symbols`](https://github.com/bugsee/bugsee-for-ai/blob/main/skills/bugsee-upload-symbols/SKILL.md) · [Flutter symbolication](https://docs.bugsee.com/sdk/flutter/v9/symbolication/).
+Full workflow: [`bugsee-upload-symbols`](https://github.com/bugsee/bugsee-for-ai/blob/main/skills/bugsee-upload-symbols/SKILL.md) · [Flutter symbolication](https://docs.bugsee.com/sdk/flutter/symbolication/).
 
 ---
 
 ## Documentation Links
 
-- [Installation](https://docs.bugsee.com/sdk/flutter/v9/installation/)
-- [Configuration](https://docs.bugsee.com/sdk/flutter/v9/configuration/)
-- [Custom data](https://docs.bugsee.com/sdk/flutter/v9/custom/)
-- [Console logs](https://docs.bugsee.com/sdk/flutter/v9/logs/)
-- [Privacy](https://docs.bugsee.com/sdk/flutter/v9/privacy/overview/)
-- [Network capture](https://docs.bugsee.com/sdk/flutter/v9/network/)
-- [Crash symbolication](https://docs.bugsee.com/sdk/flutter/v9/symbolication/)
-- [Manual invocation](https://docs.bugsee.com/sdk/flutter/v9/manual/)
-- [Release notes](https://docs.bugsee.com/sdk/flutter/v9/release-notes/)
+- [Installation](https://docs.bugsee.com/sdk/flutter/installation/)
+- [Configuration](https://docs.bugsee.com/sdk/flutter/configuration/)
+- [Custom data](https://docs.bugsee.com/sdk/flutter/custom/)
+- [Console logs](https://docs.bugsee.com/sdk/flutter/logs/)
+- [Privacy](https://docs.bugsee.com/sdk/flutter/privacy/overview/)
+- [Network capture](https://docs.bugsee.com/sdk/flutter/network/)
+- [Crash symbolication](https://docs.bugsee.com/sdk/flutter/symbolication/)
+- [Manual invocation](https://docs.bugsee.com/sdk/flutter/manual/)
+- [Release notes](https://docs.bugsee.com/sdk/flutter/release-notes/)
