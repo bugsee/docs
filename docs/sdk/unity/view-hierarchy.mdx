@@ -22,7 +22,7 @@ The managed Unity hierarchy is new in 7.x and still being completed in this beta
 | Option | Platform | Type | Default | What it does |
 | --- | --- | --- | --- | --- |
 | `CaptureViewHierarchy` | Both | `bool` | `true` | Capture the view hierarchy for reports. Set it to `false` to turn the capture off. It gates everything on this page: with it off, the SDK never asks for the Unity scene. |
-| `CaptureSceneGraph` | Both (Unity package option) | `SceneGraphCapture` | `All` | How much of the Unity scene the report carries: `All`, `NamesOnly` or `None`. See [How much of the scene is sent](#how-much-of-the-scene-is-sent). |
+| `CaptureSceneGraph` | Both (Unity package option) | `SceneGraphCapture` | `Scene` | How much of the Unity scene the report carries: positions or not, object names or not (`Scene`, `SceneWithNames`, `Structure`, `StructureWithNames` or `None`). Object names are off by default. See [How much of the scene is sent](#how-much-of-the-scene-is-sent). |
 
 ```csharp
 using Bugsee.Contracts.Options;
@@ -49,31 +49,43 @@ The iOS SDK documents these rules for the call: it does nothing while `CaptureVi
 
 ## How much of the scene is sent
 
-`CaptureSceneGraph` is an option of the Unity package, not of the native SDKs. Its key is `com.bugsee.option.unity.capture-scene-graph`, and the package stores the value by its name (`"None"`, `"NamesOnly"` or `"All"`). It takes a `SceneGraphCapture`:
+`CaptureSceneGraph` is an option of the Unity package, not of the native SDKs. Its key is `com.bugsee.option.unity.capture-scene-graph`, and the package stores the value by its name (`"None"`, `"Structure"`, `"StructureWithNames"`, `"Scene"` or `"SceneWithNames"`). It takes a `SceneGraphCapture`, whose values combine two independent choices: whether positions are sent (`Structure`: no, `Scene`: yes) and whether object names are sent (the `WithNames` values):
 
-| Value | What the report carries |
-| --- | --- |
-| `All` (default) | The tree with object names, component type names and 2D `bounds`, plus a `scene` block: the cameras and the 3D bounding boxes of the visible scene objects. |
-| `NamesOnly` | The tree with names and component type names and no positions of any kind: no `bounds` on any node and no `scene` block. The secure-rectangle test still runs on the boxes the package computes, so names are withheld exactly as with `All`: see [Secure rectangles](#secure-rectangles). |
-| `None` | No managed tree. The report carries the native view hierarchy only. |
+| Value | Object names | Positions | What the report carries |
+| --- | --- | --- | --- |
+| `Scene` (default) | No | Yes | The tree with component type names and 2D `bounds`, plus a `scene` block: the cameras and the 3D bounding boxes of the visible scene objects. |
+| `SceneWithNames` | Yes | Yes | The same as `Scene`, and each node also carries the name of its GameObject (`options.name`). |
+| `Structure` | No | No | The tree with component type names and no positions of any kind: no `bounds` on any node and no `scene` block. The secure-rectangle test still runs on the boxes the package computes: see [Secure rectangles](#secure-rectangles). |
+| `StructureWithNames` | Yes | No | The same as `Structure`, and each node also carries the name of its GameObject. |
+| `None` | No | No | No managed tree. The report carries the native view hierarchy only. |
+
+### Object names are an opt-in
+
+By default the package does not read the name of any GameObject or of any loaded scene: names are not collected and not sent. A GameObject name is free text that a game can fill at runtime, for example with a player's name or with content a user made, so you choose whether it leaves the device. Each node can still be told apart without its name: it has its `class_name` (the type of the first component on the object), the list of its component types and its `id`.
+
+Set `SceneWithNames` or `StructureWithNames` when names help you read a report. Reading a name allocates a string for each object on Unity's main thread, so a capture with names reads fewer objects of a large scene in the same time.
 
 ```csharp
 using Bugsee.Contracts.Options;
 using BugseeSdk = Bugsee.Bugsee;
 
 #if UNITY_ANDROID
-var options = new AndroidLaunchOptions { CaptureSceneGraph = SceneGraphCapture.NamesOnly };
+var options = new AndroidLaunchOptions { CaptureSceneGraph = SceneGraphCapture.SceneWithNames };
 BugseeSdk.Launch("<your Android app token>", options);
 #elif UNITY_IOS
-var options = new IOSLaunchOptions { CaptureSceneGraph = SceneGraphCapture.NamesOnly };
+var options = new IOSLaunchOptions { CaptureSceneGraph = SceneGraphCapture.SceneWithNames };
 BugseeSdk.Launch("<your iOS app token>", options);
 #endif
 ```
 
-A value that is none of the three names, such as a typo set with `SetCustomOption`, is treated as `None` and logged: an option that asks for less never sends more. A `Relaunch` that leaves the option out goes back to `All`.
+A value that is none of these names, such as a typo set with `SetCustomOption`, is treated as `None` and logged: an option that asks for less never sends more. A `Relaunch` that leaves the option out goes back to `Scene`.
+
+:::info[Changed after 7.0.0-beta.2]
+Up to 7.0.0-beta.2 the enum had three values, `None`, `NamesOnly` and `All` (the default), and both `NamesOnly` and `All` sent object names. `NamesOnly` is now `StructureWithNames` and `All` is now `SceneWithNames`; the old members are removed, and the stored strings `"NamesOnly"` and `"All"` are still read as those two values. An app that did not set the option sent names and no longer does: set `SceneWithNames` to keep them.
+:::
 
 :::warning[The default sends positions and 3D geometry]
-With `All`, the `scene` block holds the position and orientation of every camera and the oriented bounding box of every renderer that was drawn and of every World Space and Screen Space - Camera canvas, in metres. In an AR app the camera pose is the real movement of the device, and the boxes include the planes and meshes of the AR session when the app renders them. The block holds no mesh, material or texture data, and no object names. It does hold the names the project gave its layers, whether or not an object uses them. Set `NamesOnly` or `None` to send no positions. Secure rectangles hide the names and components of a node, not the geometry: a box can sit in or behind a secured area of the screen.
+With `Scene` and `SceneWithNames`, the `scene` block holds the position and orientation of every camera and the oriented bounding box of every renderer that was drawn and of every World Space and Screen Space - Camera canvas, in metres. In an AR app the camera pose is the real movement of the device, and the boxes include the planes and meshes of the AR session when the app renders them. The block holds no mesh, material or texture data, and no object names. It does hold the names the project gave its layers, whether or not an object uses them. Set `Structure`, `StructureWithNames` or `None` to send no positions. Secure rectangles hide the names and components of a node, not the geometry: a box can sit in or behind a secured area of the screen.
 :::
 
 What the `scene` block holds:
@@ -87,7 +99,7 @@ What the `scene` block holds:
 
 ## What is captured
 
-The tree starts at a root node whose `class_name` is `UnityPlayer`. The root has no name. Below it is one `Scene` node for each loaded scene, then each scene's root GameObjects and their children. Objects in the `DontDestroyOnLoad` scene are included. The SDK's own helper object is left out.
+The tree starts at a root node whose `class_name` is `UnityPlayer`. The root has no name. Below it is one `Scene` node for each loaded scene (with the scene's name only at the `WithNames` values), then each scene's root GameObjects and their children. Objects in the `DontDestroyOnLoad` scene are included. The SDK's own helper object is left out.
 
 Only GameObjects that are active in the hierarchy are captured. Each node holds:
 
@@ -95,8 +107,8 @@ Only GameObjects that are active in the hierarchy are captured. Each node holds:
 | --- | --- |
 | `id` | The instance id of the GameObject. |
 | `class_name` | The type of the first component that says what the object is, such as `Image` or `Camera`. `RectTransform` or `GameObject` when there is none. |
-| `bounds` | A rectangle `[x, y, width, height]` in screen coordinates with the origin at the top left. On Android the unit is Unity's render pixels, which equal device pixels only when Unity does not use Resolution Scaling. On iOS the unit is points. Not written with `CaptureSceneGraph = NamesOnly`. |
-| `options.name` | The name of the GameObject. |
+| `bounds` | A rectangle `[x, y, width, height]` in screen coordinates with the origin at the top left. On Android the unit is Unity's render pixels, which equal device pixels only when Unity does not use Resolution Scaling. On iOS the unit is points. Not written with `Structure` or `StructureWithNames`. |
+| `options.name` | The name of the GameObject. Written only with `SceneWithNames` or `StructureWithNames`. |
 | `options.components` | The names of the components on the object, at most 8, comma separated. `Transform` and `CanvasRenderer` are not listed. |
 | `subitems` | The child nodes. |
 | `truncated` | `true` when the walk stopped at this node and left some of its children out. |
@@ -110,7 +122,7 @@ How the bounds are computed:
 What is not captured:
 
 - **Text and values.** Only component type names are read. A `Text`, an input field or a TextMeshPro label contributes its class name and never what it shows.
-- **Meshes and transforms.** The tree is named nodes with a 2D screen rectangle each. The 3D boxes and cameras of the `scene` block are all the package sends of the 3D scene: no meshes, materials, textures, lights, colliders or terrain.
+- **Meshes and transforms.** The tree is nodes with a 2D screen rectangle each. The 3D boxes and cameras of the `scene` block are all the package sends of the 3D scene: no meshes, materials, textures, lights, colliders or terrain.
 - **Inactive GameObjects.**
 
 ## Caps and truncation
@@ -128,7 +140,7 @@ When a cap or deadline stops the walk, the result is still valid JSON, and the n
 
 Unity objects can be read only on the main thread. To keep the cost there small:
 
-- **Main thread: only the read.** The package copies names, component types, instance ids and geometry into plain arrays in short slices, at most 5% of a frame per slice and one slice per frame. At 60 Hz that is about 0.83 ms. When the game's real frames are longer than the display's, the slice is 5% of those, at most 5 ms.
+- **Main thread: only the read.** The package copies component types, instance ids, geometry and, when you opted in, names into plain arrays in short slices, at most 5% of a frame per slice and one slice per frame. At 60 Hz that is about 0.83 ms. When the game's real frames are longer than the display's, the slice is 5% of those, at most 5 ms.
 - **Worker thread: everything else.** Building the tree, the secure-rectangle test and the JSON run on a thread-pool thread. The main thread never waits for it.
 
 Because a large scene is read over several frames:
@@ -148,12 +160,12 @@ In development builds, each capture writes one console line that starts with `[B
 
 ## Secure rectangles
 
-The hierarchy follows the same privacy rules as video and screenshots. A node whose box overlaps a secure rectangle registered with `Bugsee.AddSecureRectangle` or `Bugsee.AddSecureScreenRectangle` loses its `options.name` and `options.components`. Its `class_name` and bounds stay (with `NamesOnly` no node has bounds written, but the test still uses the boxes the package computes). Each node is judged by its own box, so a full-screen container is protected and its far-away children are not.
+The hierarchy follows the same privacy rules as video and screenshots. A node whose box overlaps a secure rectangle registered with `Bugsee.AddSecureRectangle` or `Bugsee.AddSecureScreenRectangle` loses its `options.name` and `options.components`. Its `class_name` and bounds stay (with `Structure` and `StructureWithNames` no node has bounds written, but the test still uses the boxes the package computes). Without a `WithNames` value there is no name to lose, and the node still loses its component list. Each node is judged by its own box, so a full-screen container is protected and its far-away children are not.
 
-A node with no usable bounds counts as covered while any secure rectangle is registered. This applies to a node whose box the package cannot place, not to every node under `NamesOnly`: `NamesOnly` only leaves `bounds` out of the report, and the same nodes lose their names as with `All`.
+A node with no usable bounds counts as covered while any secure rectangle is registered. This applies to a node whose box the package cannot place, not to every node under `Structure` or `StructureWithNames`: those values only leave `bounds` out of the report, and the same nodes lose their labels as with `Scene` and `SceneWithNames`.
 
 :::caution[The test is exact only at native resolution]
-The overlap test compares the node boxes, which are in Unity's render pixels, with the secure rectangles as registered, in native pixels. It is exact only when Unity renders at the native resolution and fills the screen. With Resolution Scaling, `Screen.SetResolution` or a surface that is offset in the window, a node under a rectangle can keep its name and components. If the names of your GameObjects must not reach Bugsee, set `CaptureViewHierarchy = false`, which turns the view hierarchy capture off.
+The overlap test compares the node boxes, which are in Unity's render pixels, with the secure rectangles as registered, in native pixels. It is exact only when Unity renders at the native resolution and fills the screen. With Resolution Scaling, `Screen.SetResolution` or a surface that is offset in the window, a node under a rectangle can keep its name and components. GameObject names are not sent unless you set a `WithNames` value. If the component type names must not reach Bugsee either, set `CaptureViewHierarchy = false`, which turns the view hierarchy capture off.
 :::
 
 See [Privacy: video](/sdk/unity/privacy/video) and [Video capture](/sdk/unity/video-capture#secure-rectangles) for how to register rectangles.
