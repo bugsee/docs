@@ -79,9 +79,9 @@ What the plugin does at build time:
 
 - Injects `BugseeLogAdapter` into every `android.util.Log.*` call site.
 - Injects `BugseeOkHttpInterceptor` into every `OkHttpClient.Builder.build()`.
-- Wraps every `android.net.http.HttpEngine.Builder.build()` (Android 14+).
+- Instruments Android 14+ `HttpEngine` URL requests for network capture.
 - Injects `BugseeThreadAdapter.registerThread()` at the start of every `Runnable.run()` / `Thread.run()` (used by the native crash reporter).
-- Injects APM operation dispatch (`db.*`, `file.*`, `http.client` spans) and optional main-thread-misuse pre-checks.
+- Injects APM operation dispatch (`db.*` and `file.*` spans) and optional main-thread-misuse pre-checks.
 - Instruments Jetpack Compose touch dispatch and auto-applies `Modifier.bugseeSecure()` to password `TextField`s.
 - Auto-adds matching `bugsee-android-*` extension modules when it detects OkHttp, Ktor 2/3, Cronet, or Compose in your dependency graph.
 - Injects `BUILD_UUID` into the merged manifest and uploads mapping / NDK symbols on `assemble`/`bundle`.

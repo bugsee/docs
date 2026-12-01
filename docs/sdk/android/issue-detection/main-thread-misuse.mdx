@@ -38,7 +38,7 @@ See the [Gradle plugin](/sdk/android/gradle-plugin) page for setup instructions.
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.DetectAndReportMainThreadMisuse, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```

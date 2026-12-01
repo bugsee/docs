@@ -172,7 +172,7 @@ Set it like any other core option — see [Configuration](/sdk/android/configura
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.NotifyFlushDelay, 2000);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```

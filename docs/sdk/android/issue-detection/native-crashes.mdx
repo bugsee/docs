@@ -77,7 +77,7 @@ The default flips to `true` once you add the extension — there is no second kn
 ```java
 import com.bugsee.library.contracts.options.NdkOptions;
 
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(NdkOptions.DetectAndReport, false);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```

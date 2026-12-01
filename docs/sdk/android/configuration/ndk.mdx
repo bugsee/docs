@@ -44,7 +44,7 @@ The default flips to `true` automatically once the extension is added — no ext
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(NdkOptions.DetectAndReport, false);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```
@@ -76,7 +76,7 @@ The tombstone's log buffers are taken directly from the OS and are **not** passe
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(NdkOptions.IncludeTombstoneLogs, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```

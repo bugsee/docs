@@ -1,6 +1,6 @@
 ---
 title: "Network events"
-description: "Capture HTTP request/response metadata via OkHttp, Ktor 2/3, and Cronet extension modules for Bugsee Android SDK 7.x."
+description: "Capture HTTP request/response metadata for Bugsee Android SDK 7.x: HttpURLConnection and HttpEngine in the core SDK, OkHttp, Ktor 2/3, and Cronet through extension modules."
 sidebar_position: 6
 slug: "/sdk/android/network"
 ---
@@ -10,10 +10,12 @@ import TabItem from '@theme/TabItem';
 
 ## Network client integration
 
-Network capture is provided through **extension modules** — each HTTP client is its own module:
+The core SDK captures the platform HTTP stacks itself. Other HTTP clients are covered by **extension modules** — each HTTP client is its own module:
 
-| HTTP client | Extension module |
+| HTTP client | Module |
 | --- | --- |
+| `HttpURLConnection` | Built into `com.bugsee:bugsee-android` — no setup |
+| `HttpEngine` (Android 14+) | Built into `com.bugsee:bugsee-android`, instrumented by the Gradle plugin (`httpEngine`) |
 | OkHttp 3 / 4 | `com.bugsee:bugsee-android-okhttp` |
 | Ktor 2.x | `com.bugsee:bugsee-android-ktor-2` |
 | Ktor 3.x | `com.bugsee:bugsee-android-ktor-3` |
@@ -159,7 +161,7 @@ Notes on the filter shape:
 - The filter is a two-argument, **void** function: `filter(event, callback)`. You must invoke the supplied `Callback1` to produce a result — `callback.run(event)` keeps the (possibly mutated) event, `callback.run(null)` drops it.
 - Event types are `NetworkEvent` / `LogEvent` in `com.bugsee.library.contracts`.
 - Mutators (`setUrl`, `setMethod`, `setBody`, headers, etc.) and `getBodyAbsenceReason()` are available.
-- The filter applies uniformly to events coming from every network extension — OkHttp, Ktor 2, Ktor 3, and Cronet all feed the same pipeline.
+- The filter applies uniformly to events coming from every capture source — `HttpURLConnection`, `HttpEngine`, OkHttp, Ktor 2, Ktor 3, and Cronet all feed the same pipeline.
 - Installing a filter turns off the built-in redaction of credentials (`Authorization`, cookies, `password` and `token` fields); your filter must redact them, or call `Bugsee.getDefaultNetworkSanitizer().sanitize(event)` to keep the built-in redaction (on SDK 7.0.3 through 7.2.0, the static `NetworkDataSanitizer.sanitize(event)`). See [Privacy → Network traffic](/sdk/android/privacy/network#a-filter-replaces-the-built-in-redaction).
 
 See also the [Logs page](/sdk/android/logs) for the matching `setLogEventFilter(...)` API.
@@ -170,7 +172,7 @@ See also the [Logs page](/sdk/android/logs) for the matching `setLogEventFilter(
 `Bugsee.addNetworkEvent(...)` is **new in 7.0.0**.
 :::
 
-The OkHttp / Ktor / Cronet extension modules cover the common HTTP stacks transparently, but apps occasionally produce network exchanges through paths the SDK cannot see — a custom HTTP client, a native bridge, hand-built request/response pairs from a desktop SDK port, or a wrapper SDK forwarding events. `Bugsee.addNetworkEvent(NetworkEvent, boolean)` injects those events into the same capture pipeline that the auto-instrumented clients feed, so they appear in reports and session recordings alongside automatically captured traffic.
+The built-in capture and the OkHttp / Ktor / Cronet extension modules cover the common HTTP stacks, but apps occasionally produce network exchanges through paths the SDK cannot see — a custom HTTP client, a native bridge, hand-built request/response pairs from a desktop SDK port, or a wrapper SDK forwarding events. `Bugsee.addNetworkEvent(NetworkEvent, boolean)` injects those events into the same capture pipeline that the auto-instrumented clients feed, so they appear in reports and session recordings alongside automatically captured traffic.
 
 Build the `NetworkEvent` with `Bugsee.getExchangeFactory()` rather than implementing the interface — the factory returns a pooled SDK container. Each request typically produces two events sharing the same `id`: a `RequestStarted` event when the request goes out and a `RequestCompleted` event when the response arrives. The factory's `create*` methods can return `null` before the SDK is launched, so null-check.
 

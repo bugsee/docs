@@ -38,7 +38,7 @@ Anomaly detection consumes APM transactions, so it does nothing unless `Options.
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.DetectAndReportAnomaly, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```

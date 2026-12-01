@@ -32,7 +32,7 @@ Internally, the detector schedules a 1 s tick on a background thread; each tick 
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.DetectAndReportHang, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```

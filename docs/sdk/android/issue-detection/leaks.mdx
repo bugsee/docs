@@ -104,7 +104,7 @@ The mode is the `MemoryLeakMode` enum (`FAST`, `DEEP_DEBUG_ONLY`, `DEEP_EVERYWHE
 import com.bugsee.library.leak.contracts.options.LeakOptions;
 import com.bugsee.library.leak.MemoryLeakMode;
 
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(LeakOptions.DetectMemoryLeaks, true);
 options.put(LeakOptions.DetectMemoryLeaksMode, MemoryLeakMode.DEEP_DEBUG_ONLY);
 options.put(LeakOptions.DetectMemoryLeaksDeepSampleRate, 0.25f); // dump only 25% of eligible leaks
@@ -199,7 +199,7 @@ A snapshot is taken every 30 s on the SDK's pool thread; thread groups whose cou
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(LeakOptions.DetectThreadLeaks, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```

@@ -45,7 +45,7 @@ Opting **in** to additional exit reasons beyond the defaults:
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.DetectAndReportExitExcessiveResourceUsage, true);
 options.put(Options.DetectAndReportExitUserRequested, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);

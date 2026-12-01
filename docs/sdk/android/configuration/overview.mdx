@@ -12,16 +12,16 @@ This page is the canonical reference for every **core SDK** option recognised by
 
 ## Two configuration channels
 
-Every Bugsee SDK option can be set in two equivalent ways. The literal string key is **identical** in both — no prefix conversion. The two channels are **mutually exclusive** rather than merged: passing a `Map<String, Object>` to `Bugsee.launch(...)` programmatically short-circuits the manifest auto-init path entirely, and any option absent from the map falls back to its registered default — not to the manifest value. If you mix channels, treat the manifest as your defaults and the programmatic map as a full override.
+Every Bugsee SDK option can be set in two equivalent ways. The literal string key is **identical** in both — no prefix conversion. The two channels are **mutually exclusive** rather than merged. If the app token is in the manifest, the SDK auto-launches from the manifest before `Application.onCreate()`, and a later `Bugsee.launch(...)` call, map included, is ignored (a warning is logged). To configure from code, set `com.bugsee.auto-init` to `false`: the `Map<String, Serializable>` passed to `Bugsee.launch(...)` is then the complete option set, and any option absent from it falls back to its registered default — not to the manifest value.
 
 - **`AndroidManifest.xml` `<meta-data>` entries** — recommended when you use the SDK's auto-init path (app token in the manifest, no programmatic `launch` call). Under `<application>`:
   ```xml
   <meta-data android:name="com.bugsee.option.<group>.<name>"
              android:value="..." />
   ```
-- **`Map<String, Object>` passed to `Bugsee.launch(...)`** — required when you want runtime / per-flavor control. Keys come from the `Options` interface; values are typed (boolean / int / float / String / enum):
+- **`Map<String, Serializable>` passed to `Bugsee.launch(...)`** — required when you want runtime / per-flavor control. Keys come from the `Options` interface; values are typed (boolean / int / float / String / enum):
   ```java
-  HashMap<String, Object> options = new HashMap<>();
+  HashMap<String, Serializable> options = new HashMap<>();
   options.put(Options.SomeKey, value);
   Bugsee.launch(this, "<APP_TOKEN>", options);
   ```
@@ -55,7 +55,7 @@ Every Bugsee SDK option can be set in two equivalent ways. The literal string ke
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.Duration, 60);
 options.put(Options.WifiOnlyUpload, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
@@ -111,7 +111,7 @@ The full set of detection options is documented on each detector's own page in [
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.DetectAndReportHang, true);
 options.put(Options.DetectAndReportExit, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
@@ -165,7 +165,7 @@ For video modes and redaction details see [Privacy → Video](/sdk/android/priva
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.CaptureVideoFrameRate, FrameRate.Medium);
 options.put(Options.CaptureNetworkBodySizeLimit, 10240);
 Bugsee.launch(this, "<APP_TOKEN>", options);
@@ -199,7 +199,7 @@ All four triggers are off by default. In 7.5.1 and earlier, shake and the notifi
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.ReportingTriggerByShake, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```
