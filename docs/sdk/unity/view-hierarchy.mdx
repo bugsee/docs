@@ -61,9 +61,15 @@ The iOS SDK documents these rules for the call: it does nothing while `CaptureVi
 
 ### Object names are an opt-in
 
-By default the package does not read the name of any GameObject or of any loaded scene: names are not collected and not sent. A GameObject name is free text that a game can fill at runtime, for example with a player's name or with content a user made, so you choose whether it leaves the device. Each node can still be told apart without its name: it has its `class_name` (the type of the first component on the object), the list of its component types and its `id`.
+By default the package does not read the name of any GameObject or of any loaded scene. The reason is the cost of the capture: a name is the one thing the package reads of an object that allocates memory, a string for each object on Unity's main thread, which the garbage collector then has to clear. Without names a capture costs less per object, reads more of a large scene in its time window and leaves nothing behind to collect, so it is as cheap and as steady as it can be.
 
-Set `SceneWithNames` or `StructureWithNames` when names help you read a report. Reading a name allocates a string for each object on Unity's main thread, so a capture with names reads fewer objects of a large scene in the same time.
+Set `SceneWithNames` or `StructureWithNames` when names help you read a report and that overhead is acceptable for your game.
+
+Leaving names out also helps privacy. A GameObject name is free text that a game can fill at runtime, for example with a player's name or with content a user made. By default it is not collected and not sent.
+
+Each node can still be told apart without its name: it has its `class_name` (see [What is captured](#what-is-captured)), the list of its component types and its `id`.
+
+A tree captured without names carries `"names_omitted": true` on its root node. It lets the Bugsee dashboard say under the tree that object names were not captured, so that a scene does not look as if its objects had no names. A tree captured with names has no such key.
 
 ```csharp
 using Bugsee.Contracts.Options;
@@ -81,7 +87,7 @@ BugseeSdk.Launch("<your iOS app token>", options);
 A value that is none of these names, such as a typo set with `SetCustomOption`, is treated as `None` and logged: an option that asks for less never sends more. A `Relaunch` that leaves the option out goes back to `Scene`.
 
 :::info[Changed after 7.0.0-beta.2]
-Up to 7.0.0-beta.2 the enum had three values, `None`, `NamesOnly` and `All` (the default), and both `NamesOnly` and `All` sent object names. `NamesOnly` is now `StructureWithNames` and `All` is now `SceneWithNames`; the old members are removed, and the stored strings `"NamesOnly"` and `"All"` are still read as those two values. An app that did not set the option sent names and no longer does: set `SceneWithNames` to keep them.
+Up to 7.0.0-beta.2 the enum had three values, `None`, `NamesOnly` and `All` (the default), and both `NamesOnly` and `All` sent object names. `class_name` was the type of the first component, so a mesh object read `MeshFilter` and a button read `Image`; it is now `MeshRenderer` and `Button`. `NamesOnly` is now `StructureWithNames` and `All` is now `SceneWithNames`; the old members are removed, and the stored strings `"NamesOnly"` and `"All"` are still read as those two values. An app that did not set the option sent names and no longer does: set `SceneWithNames` to keep them.
 :::
 
 :::warning[The default sends positions and 3D geometry]
@@ -106,7 +112,7 @@ Only GameObjects that are active in the hierarchy are captured. Each node holds:
 | Field | What it holds |
 | --- | --- |
 | `id` | The instance id of the GameObject. |
-| `class_name` | The type of the first component that says what the object is, such as `Image` or `Camera`. `RectTransform` or `GameObject` when there is none. |
+| `class_name` | The type of the component that says best what the object is. A script from outside the `UnityEngine`, `Unity`, `TMPro` and `Cinemachine` namespaces comes first (your own scripts and those of third-party assets), then a uGUI control such as `Button` or `Slider`, then the first other component, such as `MeshRenderer`, `Camera` or `Image`. A `MeshFilter` is named only when there is nothing else. `RectTransform` or `GameObject` when the object has no component. `Transform` and `CanvasRenderer` are never used. |
 | `bounds` | A rectangle `[x, y, width, height]` in screen coordinates with the origin at the top left. On Android the unit is Unity's render pixels, which equal device pixels only when Unity does not use Resolution Scaling. On iOS the unit is points. Not written with `Structure` or `StructureWithNames`. |
 | `options.name` | The name of the GameObject. Written only with `SceneWithNames` or `StructureWithNames`. |
 | `options.components` | The names of the components on the object, at most 8, comma separated. `Transform` and `CanvasRenderer` are not listed. |
