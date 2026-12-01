@@ -179,6 +179,7 @@ This event is triggered when some application is deleted from organization. It h
 ||timezone|Number|Timezone offset from GMT [-11..11]|
 ||created_on|String|Date and time when application was created (ISO formatted string)|
 ||updated_on|String|Date and time when application was last updated (ISO formatted string)|
+||deleted_on|String|Date and time when application was deleted (ISO formatted string)|
 ||deleted_by|Object|Object with the name and email of the user who deleted the application|
 
 ### issue.created
@@ -213,9 +214,13 @@ This event is triggered when new issue is reported. It has the following payload
             "attachments": [{   // "attachments" property can be null if not present
                 "name": "<Attachment name>",
                 "url": "<Attachment URL>"
-            }], 
+            }],
             "created_on": "2018-10-16T08:18:25.411Z",
-            "updated_on": "2018-10-16T08:18:25.411Z"
+            "updated_on": "2018-10-16T08:18:25.411Z",
+            "created_by": {
+                "name": "John Smith",
+                "email": "john.smith@example.com"
+            }
         }],
         "created_by": {
             "name": "John Smith",
@@ -228,7 +233,7 @@ This event is triggered when new issue is reported. It has the following payload
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
 |**issue**|||
@@ -285,7 +290,7 @@ This event is triggered when existing issue is updated (one or more fields are c
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
 |**issue**|||
@@ -299,6 +304,8 @@ This event is triggered when existing issue is updated (one or more fields are c
 ||severity|String|Issue severity. One of "unknown", "low", "medium", "high", "critical", "blocker"|
 ||created_on|String|Date and time when issue was created (ISO formatted string)|
 ||updated_on|String|Date and time when issue was last updated (ISO formatted string)|
+||updated_by|Object|Object with the name and email of the user who updated the issue|
+||recordings|Array&lt;Object&gt;|Always an empty array for this event|
 |**changes**|||
 ||&lt;field_name&gt;|Object|Object which contains the information about fields that were changed. Each key-value pair in that object denotes the change, where key (&lt;field_name&gt;) is then name of field value is an object with "from" and "to" fields that contain previous and new values correspondingly|
 
@@ -337,7 +344,7 @@ This event is triggered when issue is closed. It has the following payload data 
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
 |**issue**|||
@@ -353,6 +360,7 @@ This event is triggered when issue is closed. It has the following payload data 
 ||updated_on|String|Date and time when issue was last updated (ISO formatted string)|
 ||closed_on|String|Date and time when issue was closed (ISO formatted string)|
 ||closed_by|Object|Object with the name and email of the user who closed the issue|
+||recordings|Array&lt;Object&gt;|Always an empty array for this event|
 
 ### issue.reopened
 
@@ -394,7 +402,7 @@ This event is triggered when issue is re-opened. It has the following payload da
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
 |**issue**|||
@@ -410,8 +418,9 @@ This event is triggered when issue is re-opened. It has the following payload da
 ||updated_on|String|Date and time when issue was last updated (ISO formatted string)|
 ||closed_on|String|Date and time when issue was closed (ISO formatted string)|
 ||closed_by|Object|Object with the name and email of the user who closed the issue|
-||reopened_on|String|Date and time when issue was closed (ISO formatted string)|
+||reopened_on|String|Date and time when issue was reopened (ISO formatted string)|
 ||reopened_by|Object|Object with the name and email of the user who re-opened the issue|
+||recordings|Array&lt;Object&gt;|Always an empty array for this event|
 
 ### issue.regressed
 
@@ -434,10 +443,6 @@ This event is triggered when regression is detected (closed issue is reported ag
         "url": "https://app.bugsee.com/#/apps/IOS/issues/IOS-123",
         "severity": "blocker",
         "created_on": "2018-10-16T08:18:25.411Z",
-        "created_by": {
-            "name": "John Smith",
-            "email": "john.smith@example.com"
-        },
         "updated_on": "2018-10-16T08:18:25.411Z",
         "recordings": [{
             "key": "vmd73hsr",
@@ -451,9 +456,12 @@ This event is triggered when regression is detected (closed issue is reported ag
                 "url": "<Attachment URL>"
             }],
             "created_on": "2018-10-16T08:18:25.411Z",
-            "updated_on": "2018-10-16T08:18:25.411Z"
+            "updated_on": "2018-10-16T08:18:25.411Z",
+            "created_by": {
+                "name": "John Smith",
+                "email": "john.smith@example.com"
+            }
         }],
-        "closed_on": "2018-10-16T08:18:25.411Z",
         "regressed_on": "2018-10-16T08:18:25.411Z"
     }
 }
@@ -462,7 +470,7 @@ This event is triggered when regression is detected (closed issue is reported ag
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
 |**issue**|||
@@ -477,8 +485,6 @@ This event is triggered when regression is detected (closed issue is reported ag
 ||created_on|String|Date and time when issue was created (ISO formatted string)|
 ||updated_on|String|Date and time when issue was last updated (ISO formatted string)|
 ||recordings|Array&lt;Object&gt;|List of recordings in the issue. Usually contains one last recording from issue that caused regression. Refer to [recording](#recording) section for details on Recording object|
-||closed_on|String|Date and time when issue was closed (ISO formatted string)|
-||closed_by|Object|Object with the name and email of the user who closed the issue|
 ||regressed_on|String|Date and time when issue regression was detected (ISO formatted string)|
 
 ### issue.deleted
@@ -516,7 +522,7 @@ This event is triggered when new issue is deleted. It has the following payload 
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
 |**issue**|||
@@ -532,6 +538,7 @@ This event is triggered when new issue is deleted. It has the following payload 
 ||updated_on|String|Date and time when issue was last updated (ISO formatted string)|
 ||deleted_on|String|Date and time when issue was deleted (ISO formatted string)|
 ||deleted_by|Object|Object with the name and email of the user who deleted the issue|
+||recordings|Array&lt;Object&gt;|Always an empty array for this event|
 
 ### issue.comment
 
@@ -562,7 +569,7 @@ This event is triggered when someone adds a comment to an issue. It has the foll
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
 |**issue**|||
@@ -625,7 +632,7 @@ This event is triggered when user account changes. It has the following payload 
         "timezone": 0,
         "created_on": "2018-10-16T08:18:25.411Z",
         "updated_on": "2018-10-16T08:18:25.411Z",
-        "created_by": {
+        "updated_by": {
             "name": "John Smith",
             "email": "john.smith@example.com"
         }
@@ -650,6 +657,7 @@ This event is triggered when user account changes. It has the following payload 
 ||timezone|Number|Timezone offset from GMT|
 ||created_on|String|Date and time when account was created (ISO formatted string)|
 ||updated_on|String|Date and time when account was last updated (ISO formatted string)|
+||updated_by|Object|Object with the name and email of the user who updated the account|
 |**changes**|||
 ||&lt;field_name&gt;|Object|Object which contains the information about fields that were changed. Each key-value pair in that object denotes the change, where key (&lt;field_name&gt;) is then name of field value is an object with "from" and "to" fields that contain previous and new values correspondingly|
 
@@ -725,7 +733,11 @@ This event is triggered when issue is marked as "missing symbols".
                 "url": "<Attachment URL>"
             }],
             "created_on": "2018-10-16T08:18:25.411Z",
-            "updated_on": "2018-10-16T08:18:25.411Z"
+            "updated_on": "2018-10-16T08:18:25.411Z",
+            "created_by": {
+                "name": "John Smith",
+                "email": "john.smith@example.com"
+            }
         }],
         "created_by": {
             "name": "John Smith",
@@ -738,7 +750,7 @@ This event is triggered when issue is marked as "missing symbols".
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
 |**issue**|||
@@ -765,9 +777,16 @@ This event is triggered when new feedback message is received from end user devi
     "app": {
         "key": "IOS",
         "name": "iOS application",
-        "url": "https://app.bugsee.com/#/apps/IOS"
+        "url": "https://app.bugsee.com/#/apps/IOS",
+        "description": "Our primary iOS application",
+        "type": "ios",
+        "subtype": "",
+        "timezone": 0,
+        "created_on": "2018-10-16T08:18:25.411Z",
+        "updated_on": "2018-10-16T08:18:25.411Z"
     },
     "thread": {
+        "name": "Login problem",
         "state": "open",
         "user": {
             "name": "John Smith",
@@ -791,17 +810,24 @@ This event is triggered when new feedback message is received from end user devi
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
+||description|String|Description for the application|
+||type|String|Type of the application. See [app.created](#appcreated)|
+||subtype|String|Framework/platform the application was built with. See [app.created](#appcreated)|
+||timezone|Number|Timezone offset from GMT [-11..11]|
+||created_on|String|Date and time when application was created (ISO formatted string)|
+||updated_on|String|Date and time when application was last updated (ISO formatted string)|
+||created_by|Object|Object with the name and email of the user who created the application. Absent when unknown|
 |**thread**|||
+||name|String|Optional label of the thread, up to 128 characters. Absent when not set|
 ||state|String|Thread state. Either "open" or "closed"|
 ||user|Object|Object with the name and email of the user who created/started the thread|
 ||device_id|String|Unique identifier for end-user device|
 |**message**|||
 ||messages|Array|Array of objects of ({ "text": "", "created_on": "" }) that represent actual messages|
 ||user|Object|Object with the name and email of the user who sent the message(s)|
-||device_id|String|Unique identifier for end-user device|
 
 
 ### feedback.message.out
@@ -813,9 +839,16 @@ This event is triggered when new feedback message is sent to the end user device
     "app": {
         "key": "IOS",
         "name": "iOS application",
-        "url": "https://app.bugsee.com/#/apps/IOS"
+        "url": "https://app.bugsee.com/#/apps/IOS",
+        "description": "Our primary iOS application",
+        "type": "ios",
+        "subtype": "",
+        "timezone": 0,
+        "created_on": "2018-10-16T08:18:25.411Z",
+        "updated_on": "2018-10-16T08:18:25.411Z"
     },
     "thread": {
+        "name": "Login problem",
         "state": "open",
         "user": {
             "name": "John Smith",
@@ -839,17 +872,24 @@ This event is triggered when new feedback message is sent to the end user device
 |Object|Field|Type|Description|
 |---|---|---|---|
 |**app**|||
-||key|String|Unique issue key within application|
+||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for application|
+||description|String|Description for the application|
+||type|String|Type of the application. See [app.created](#appcreated)|
+||subtype|String|Framework/platform the application was built with. See [app.created](#appcreated)|
+||timezone|Number|Timezone offset from GMT [-11..11]|
+||created_on|String|Date and time when application was created (ISO formatted string)|
+||updated_on|String|Date and time when application was last updated (ISO formatted string)|
+||created_by|Object|Object with the name and email of the user who created the application. Absent when unknown|
 |**thread**|||
+||name|String|Optional label of the thread, up to 128 characters. Absent when not set|
 ||state|String|Thread state. Either "open" or "closed"|
 ||user|Object|Object with the name and email of the user who created/started the thread|
 ||device_id|String|Unique identifier for end-user device|
 |**message**|||
 ||messages|Array|Array of objects of ({ "text": "", "created_on": "" }) that represent actual messages|
 ||user|Object|Object with the name and email of the user who sent the message(s)|
-||device_id|String|Unique identifier for end-user device|
 
 
 ### build.created
@@ -1014,7 +1054,7 @@ Consumers that only want post-analysis notifications can branch on `current.size
 ||vcs|Object|Commit context resolved at upload time (`commit_sha`, `branch`, `base_branch`, `pr_number`, `provider`, `repo`). May be absent when the build was produced from a host without a git context|
 ||created_on|String|Date and time the build record was created (ISO formatted string)|
 ||updated_on|String|Date and time the build record was last updated (ISO formatted string)|
-|**build.previous**|Object|Same shape as `build.current`. **Absent** on the first build for this `(package_id, format, build_configuration)` tuple and on the build-info-only trigger|
+|**build.previous**||Object|Same shape as `build.current`. **Absent** on the first build for this `(package_id, format, build_configuration)` tuple and on the build-info-only trigger|
 
 ### build.deleted
 
@@ -1063,7 +1103,7 @@ This event is triggered when a build record is deleted from the dashboard (manua
 ||url|String|Web URL for the build in the Bugsee dashboard|
 ||created_on|String|Date and time the build record was created (ISO formatted string)|
 ||updated_on|String|Date and time the build record was last updated (ISO formatted string)|
-|**deleted_by**|Object|Object with the name and email of the user who deleted the build. Absent for API-initiated deletions without a user context|
+|**deleted_by**||Object|Object with the name and email of the user who deleted the build. Absent for API-initiated deletions without a user context|
 
 
 ### build.vulnerabilities_detected
@@ -1161,7 +1201,7 @@ A 5-minute server-side deduplication window prevents back-to-back fanouts for th
 ||new_count|Number|Newly-discovered findings since the previous scan. Always `&gt;= 1` for this event — by contract, the event does not fire when `new_count === 0`|
 ||resolved_count|Number|Findings that were present in the previous scan but are no longer detected (e.g. dependency upgrade, advisory withdrawal)|
 ||unchanged_count|Number|Findings carried over from the previous scan unchanged|
-|**new_vulnerabilities**|Array&lt;Object&gt;|Top-50 newly-discovered findings, sorted by severity (`CRITICAL` first) then by `vuln_id` ascending for stable ordering across re-deliveries|
+|**new_vulnerabilities**||Array&lt;Object&gt;|Top-50 newly-discovered findings, sorted by severity (`CRITICAL` first) then by `vuln_id` ascending for stable ordering across re-deliveries|
 ||identity|String|`group:name@version` identifier of the affected dependency entry|
 ||vuln_id|String|Stable advisory identifier (`GHSA-...` or `CVE-...`). Use this for cross-referencing with external trackers|
 ||severity|String|One of `CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`, or `UNKNOWN`|
@@ -1280,8 +1320,19 @@ The raw-bundle framing (full AAB delta regardless of splits) is preserved separa
     "key": "vmd73hsr",
     "url": "https://app.bugsee.com/#/apps/IOS/issues/IOS-123/vmd73hsr",
     "environment": {},
+    "attributes": {
+        // Session/user attributes
+    },
+    "attachments": [{   // "attachments" property can be null if not present
+        "name": "<Attachment name>",
+        "url": "<Attachment URL>"
+    }],
     "created_on": "2018-10-16T08:18:25.411Z",
-    "updated_on": "2018-10-16T08:18:25.411Z"
+    "updated_on": "2018-10-16T08:18:25.411Z",
+    "created_by": {
+        "name": "John Smith",
+        "email": "john.smith@example.com"
+    }
 }
 ```
 
@@ -1290,8 +1341,11 @@ The raw-bundle framing (full AAB delta regardless of splits) is preserved separa
 |key|String|Unique key for the recording|
 |url|String|Web URL for the recording|
 |environment|Object|Object that contains all the environment information. Refer to [environment](#environment) section for more details|
+|attributes|Object|Custom attributes the app set for the session. Empty object when none are set|
+|attachments|Array&lt;Object&gt;|Custom attachments of the report, each with `name` and a download `url`. `null` when the report has no file list|
 |created_on|String|Date and time when recording was created (ISO formatted string)|
 |updated_on|String|Date and time when recording was last updated (ISO formatted string)|
+|created_by|Object|Object with the name and email of the reporter. Sent only in `issue.created`, `issue.regressed` and `unsymbolicated.created`, and only when known|
 
 ### Environment
 
@@ -1348,7 +1402,7 @@ The raw-bundle framing (full AAB delta regardless of splits) is preserved separa
         "name": "",
         "battery": 0,
         "charging": false,
-        "low_power_mode": "",
+        "low_power_mode": false,
         "wifi": "",
         "carrier": "",
         "network": {
@@ -1373,3 +1427,5 @@ The raw-bundle framing (full AAB delta regardless of splits) is preserved separa
     }
 }
 ```
+
+The sample is not exhaustive: the fields present depend on the platform and the SDK version. For JavaScript (browser) apps, `environment` also contains a `browser` object with `type`, `version`, `user_agent`, `automated`, `cookies_enabled`, `secure_context` and `standalone`.
