@@ -19,7 +19,7 @@ Every Bugsee SDK option can be set in two equivalent ways. The literal string ke
   <meta-data android:name="com.bugsee.option.<group>.<name>"
              android:value="..." />
   ```
-- **`Map<String, Serializable>` passed to `Bugsee.launch(...)`** — required when you want runtime / per-flavor control. Keys come from the `Options` interface; values are typed (boolean / int / float / String / enum):
+- **`Map<String, Serializable>` passed to `Bugsee.launch(...)`** — required when you want runtime / per-flavor control. If the app token is in the manifest, also set `com.bugsee.auto-init` to `false`, or the SDK auto-launches first and ignores this map. Keys come from the `Options` interface; values are typed (boolean / int / float / String / enum). The Java samples in these docs omit imports — `Serializable` is `java.io.Serializable`:
   ```java
   HashMap<String, Serializable> options = new HashMap<>();
   options.put(Options.SomeKey, value);
