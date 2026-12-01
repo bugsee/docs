@@ -130,7 +130,7 @@ Defaults are those shipped with this release, which come from the option manifes
 | `CaptureManagedExceptions` | Both | `bool` | `true` | `unity.capture-managed-exceptions` | Report managed Unity exceptions. Independent of `DetectAndReportCrash`. |
 | `CaptureUnobservedTaskExceptions` | Both | `bool` | `true` | `unity.capture-unobserved-task-exceptions` | Report `TaskScheduler.UnobservedTaskException` as a handled error. Needs `CaptureManagedExceptions`. Unity raises the event only after the faulted `Task` is garbage-collected, so the report arrives late. |
 | `TreatUnityLogExceptionsAsFatal` | Both | `bool` | `false` | `unity.treat-log-exceptions-as-fatal` | Report an exception that Unity routes through its log (`LogType.Exception`) as unhandled instead of handled. |
-| `CaptureSceneGraph` | Both | `SceneGraphCapture` | `All` | `unity.capture-scene-graph` | How much of the Unity scene the managed view hierarchy sends: `All`, `NamesOnly` or `None`. With `All` a report carries the position of the cameras and the 3D boxes of the visible objects. See [View hierarchy](/sdk/unity/view-hierarchy#how-much-of-the-scene-is-sent). |
+| `CaptureSceneGraph` | Both | `SceneGraphCapture` | `Scene` | `unity.capture-scene-graph` | How much of the Unity scene the managed view hierarchy sends: `Scene`, `SceneWithNames`, `Structure`, `StructureWithNames` or `None`. With the `Scene` values a report carries the position of the cameras and the 3D boxes of the visible objects. Object names are sent only with the `WithNames` values. See [View hierarchy](/sdk/unity/view-hierarchy#how-much-of-the-scene-is-sent). |
 
 ### Capture
 
@@ -307,7 +307,7 @@ A mask meant for iOS, such as `CrashSignals.None`, also narrows or switches off 
 | `CrashHandlerType` (iOS) | `BSD` (1), `Mach` (2), `MachAndBSD` (3, default) |
 | `ReportingUIStyle` (iOS) | `Light` (0), `Dusk` (1), `BasedOnStatusBar` (2), `System` (3, default) |
 | `DataEncryptionMode` (iOS) | `None` (0, default), `OnDevice` (1), `EndToEnd` (2) |
-| `SceneGraphCapture` (Unity package) | `None` (0), `NamesOnly` (1), `All` (2, default). Stored in the launch options by its name, not its number. |
+| `SceneGraphCapture` (Unity package) | `None` (0), `Structure` (1), `StructureWithNames` (2), `Scene` (3, default), `SceneWithNames` (4). Stored in the launch options by its name, not its number. |
 
 `DataEncryptionMode.OnDevice` keeps the encryption keys in the Secure Enclave of the device, so they cannot be extracted. `EndToEnd` encrypts the data at rest and in transit with a one-time key that exists only in memory while recording and is never stored on the device. Only the server can decrypt it, so some functionality, such as the video preview, can be missing.
 
