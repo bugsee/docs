@@ -9,6 +9,11 @@ slug: "/sdk/flutter/v9/release-notes"
 This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta (`10.0.0-beta.1`, a prerelease on pub.dev): see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
 :::
 
+## 9.0.5 (December 1 2026)
+- Fix: \[Android\] The plugin no longer uses `jcenter()`, which Gradle 9 removed. An app on Flutter 3.50 (Gradle 9, AGP 9) failed to build with `Could not find method jcenter()`. The plugin now resolves its dependencies from Google and Maven Central.
+- Feat: Updated the native iOS SDK to [6.3.2](/sdk/ios/v6/release-notes/#632-august-20-2026). The Android SDK stays at [6.0.4](/sdk/android/v6/release-notes/#604-june-22-2026).
+- No API changes.
+
 ## 9.0.4 (August 18 2026)
 - Feat: Updated native SDKs to their latest versions (Android: [6.0.4](/sdk/android/v6/release-notes/#604-june-22-2026), iOS: [6.3.1](/sdk/ios/v6/release-notes/#631-july-31-2026))
 
