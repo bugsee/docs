@@ -9,11 +9,14 @@ slug: "/sdk/unity/v6/release-notes"
 This page documents Bugsee Unity SDK **6.x**, the current stable release. The new **7.x** SDK is in beta: see [Migrating from 6.x to 7.x](/sdk/unity/migration) to evaluate it, or the [7.x overview](/sdk/unity/overview) to start a new integration.
 :::
 
+## 6.0.3 (August 18 2026)
+- Feat: Updated native SDKs to their latest versions (Android: [6.0.4](/sdk/android/v6/release-notes/#604-june-22-2026), iOS: [6.3.1](/sdk/ios/v6/release-notes/#631-july-31-2026))
+
 ## 6.0.2 (March 20 2026)
 - Feat: Updated native SDKs to their latest versions (Android: [6.0.2](/sdk/android/v6/release-notes/#602-march-11-2026), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
 
-## 6.0.0 (March 6 2026)
-- Feat: Updated native SDKs to their latest versions (Android: [6.0.0](/sdk/android/v6/release-notes/#600-december-9-2025), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
+## 6.0.1 (March 6 2026)
+- Feat: Updated native SDKs to their latest versions (Android: [6.0.1](/sdk/android/v6/release-notes/#601-march-6-2026), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
 - Breaking: \[iOS\] Minimum deployment target is iOS 12.0
 - Breaking: \[Android\] Bugsee SDK is now built with Android SDK version 35, hence requires compileSDKVersion 35
 - Breaking: \[Android\] AGP 8.6.0 or newer is now required
@@ -70,6 +73,7 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 
 ## 3.3.0 (September 4 2023)
 - Feat: Updated native SDKs to their latest versions (Android: 3.10.0, iOS: 3.8.0)
+- Change: \[Android\] Default VideoMode is now V3 (was None)
 - Feat: Add new API to manually trigger view hierarchy capturing. Multiple view hierarchies support.
 
 ## 3.2.0 (April 12 2023)
@@ -84,7 +88,7 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 ## 3.0.4 (January 31 2023)
 - Feature: Update native SDKs to the latest versions (Android: 3.4.0, iOS: 3.3.2)
 
-## 3.0.3 (November 25 2022)
+## 3.0.3 (December 26 2022)
 - Feature: Update native SDKs to the latest versions (Android: 3.1.0, iOS: 3.3.2)
 - Feature: On iOS, captured video is now brighter than before and should be aligned (in brightness) with actual picture on real device
 
@@ -140,6 +144,7 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 
 ## 1.7.0 (March 27 2020)
 - Feature: Improve backward compatibility with older versions of Unity and .NET
+- Note: \[Android\] VideoMode.V4 is compiled only when `BUGSEE_VIDEO_V4` is defined
 - Feature: Update native SDKs to their latest versions (Android: 1.17.3, iOS: 1.25.3)
 
 ## 1.6.2 (December 12 2019)

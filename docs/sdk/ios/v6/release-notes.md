@@ -278,6 +278,7 @@ It is controlled by sanitizeNetworkData/BugseeSanitizeNetworkDataKey option (def
 - Fix: Crash in video capture pipeline in certain conditions
 - Fix: Rare unhandled exception when working with internal ZIP files
 - Breaking: Minimal iOS version is now set to 9.0
+- Change: custom attachments are limited to 3 per report, 1 MB each (was 10 × 15 MB)
 
 ## 2.1.8 (May 23 2022)
 - Fix: Race condition in video capture which leads to a crash in some cases
@@ -668,7 +669,7 @@ It is controlled by sanitizeNetworkData/BugseeSanitizeNetworkDataKey option (def
 
 ## 1.11.5 (Feb 5 2017)
 - Feature: Mark BugseeNetworkEvent properties as nullable to make Swift mark them as optionals.
-- Increase custom attachment size to 10mb
+- Increase the maximum number of custom attachments per report from 3 to 10
 
 ## 1.11.4 (Jan 31 2017)
 - Bug fix: Refactor CocoaLumberjack logger to allow custom loggers

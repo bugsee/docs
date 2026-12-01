@@ -6,7 +6,7 @@ slug: "/sdk/flutter/v9/installation"
 ---
 
 :::caution[Previous version]
-This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta, not yet published to pub.dev: see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
+This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta (`10.0.0-beta.1`, a prerelease on pub.dev): see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
 :::
 
 :::info[Agent-Assisted Setup]
@@ -28,7 +28,7 @@ dependencies:
   bugsee_flutter: ^9.0.0
 ```
 
-See the [9.0.0 release notes](/sdk/flutter/v9/release-notes/#900-march-6-2026) for 9.x breaking changes before upgrading from 8.x.
+See the [9.0.1 release notes](/sdk/flutter/v9/release-notes/#901-march-6-2026) for 9.x breaking changes before upgrading from 8.x.
 
 ## Initialization
 

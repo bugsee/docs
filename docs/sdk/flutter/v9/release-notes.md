@@ -6,7 +6,7 @@ slug: "/sdk/flutter/v9/release-notes"
 ---
 
 :::caution[Previous version]
-This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta, not yet published to pub.dev: see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
+This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta (`10.0.0-beta.1`, a prerelease on pub.dev): see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
 :::
 
 ## 9.0.4 (August 18 2026)
@@ -18,8 +18,8 @@ This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the curre
 ## 9.0.2 (March 20 2026)
 - Feat: Updated native SDKs to their latest versions (Android: [6.0.2](/sdk/android/v6/release-notes/#602-march-11-2026), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
 
-## 9.0.0 (March 6 2026)
-- Feat: Updated native SDKs to their latest versions (Android: [6.0.0](/sdk/android/v6/release-notes/#600-december-9-2025), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
+## 9.0.1 (March 6 2026)
+- Feat: Updated native SDKs to their latest versions (Android: [6.0.1](/sdk/android/v6/release-notes/#601-march-6-2026), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
 - Breaking: \[iOS\] Minimum deployment target is iOS 12.0
 - Breaking: \[Android\] Bugsee SDK is now built with Android SDK version 35, hence requires compileSDKVersion 35
 - Breaking: \[Android\] AGP 8.6.0 or newer is now required
