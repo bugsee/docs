@@ -112,7 +112,7 @@ Only GameObjects that are active in the hierarchy are captured. Each node holds:
 | Field | What it holds |
 | --- | --- |
 | `id` | The instance id of the GameObject. |
-| `class_name` | The type of the component that says best what the object is. A script from outside the `UnityEngine`, `Unity`, `TMPro` and `Cinemachine` namespaces comes first (your own scripts and those of third-party assets), then a uGUI control such as `Button` or `Slider`, then the first other component, such as `MeshRenderer`, `Camera` or `Image`. A `MeshFilter` is named only when there is nothing else. `RectTransform` or `GameObject` when the object has no component. `Transform` and `CanvasRenderer` are never used. |
+| `class_name` | The type of the component that says best what the object is. A script from outside the namespaces of Unity and its packages comes first (your own scripts and those of third-party assets), then a uGUI control such as `Button` or `Slider`, then the first other component, such as `MeshRenderer`, `Camera` or `Image`. A `MeshFilter` is named only when there is nothing else. `RectTransform` or `GameObject` when the object has no component. `Transform` and `CanvasRenderer` are never used. |
 | `bounds` | A rectangle `[x, y, width, height]` in screen coordinates with the origin at the top left. On Android the unit is Unity's render pixels, which equal device pixels only when Unity does not use Resolution Scaling. On iOS the unit is points. Not written with `Structure` or `StructureWithNames`. |
 | `options.name` | The name of the GameObject. Written only with `SceneWithNames` or `StructureWithNames`. |
 | `options.components` | The names of the components on the object, at most 8, comma separated. `Transform` and `CanvasRenderer` are not listed. |
