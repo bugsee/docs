@@ -67,7 +67,7 @@ Consider creating a dedicated Jira user for Bugsee, with access limited to the p
 
 Start the Jira integration wizard, select _"On-premise"_, then _"Basic authentication"_. Click _"Next"_.
 
-Provide the host of your Jira instance (a fully qualified URL or a hostname), and the username and password of the Jira user Bugsee should act as.
+Provide the host of your Jira instance, and the username and password of the Jira user Bugsee should act as. The host is either a fully qualified URL, used as is, or a hostname, to which Bugsee adds HTTPS and port 443.
 
 ### OAuth 1.0a
 
