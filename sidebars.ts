@@ -1844,7 +1844,7 @@ const sidebars: SidebarsConfig = {
             {
               type: "doc",
               id: "integrations/providers/monday/index",
-              label: "Monday",
+              label: "monday.com",
             },
             {
               type: "doc",

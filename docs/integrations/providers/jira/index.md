@@ -1,6 +1,6 @@
 ---
 title: "Jira integration"
-description: "Connect Bugsee to Jira using a personal token or OAuth, with extensive custom recipe examples for labels, components, priorities, and custom fields."
+description: "Connect Bugsee to Jira Cloud (OAuth 2.0 or a personal token) or Jira Server / Data Center (basic authentication or OAuth 1.0a), with extensive custom recipe examples for labels, components, priorities, and custom fields."
 sidebar_position: 14
 slug: "/integrations/providers/jira"
 ---
@@ -9,8 +9,24 @@ slug: "/integrations/providers/jira"
 
 ### Supported authentication methods
 
-- [Personal token](#personal-token)
-- [OAuth](#oauth)
+The first step of the integration wizard asks where your Jira is hosted: _"Cloud-based"_ (`<domain>.atlassian.net`) or _"On-premise"_ (Jira Server / Data Center). The authentication methods offered depend on that choice:
+
+| Method | Jira Cloud | Jira Server / Data Center |
+|---|---|---|
+| [OAuth 2.0](#oauth-20) | ✓ (recommended) | — |
+| [Personal token](#personal-token) | ✓ | — |
+| [Basic authentication](#basic-authentication) | — | ✓ |
+| [OAuth 1.0a](#oauth-10a) | Deprecated by Atlassian, for existing application links | ✓ |
+
+### OAuth 2.0
+
+Recommended for Jira Cloud. Nothing has to be configured in Jira.
+
+Start the Jira integration wizard, select _"Cloud-based"_, then _"OAuth 2.0"_. Click _"Next"_.
+
+A popup opens: sign in to Jira and grant Bugsee permission to read and create issues. You are returned to the wizard when it is done. If nothing opens, check that your browser is not blocking popups for the Bugsee dashboard.
+
+If your Atlassian account has access to more than one Jira site, the wizard then asks you to choose the site Bugsee should file issues into.
 
 
 ### Personal token
@@ -33,16 +49,29 @@ Your API token is now generated. Store it somewhere as it will not visible to yo
 
 Now, as we have obtained the API token, it's time to setup Jira integration in Bugsee.
 
-Bring up the Jira integration wizard. Select _"Personal token"_ in the first step of integration wizard. Click _"Next"_.
+Bring up the Jira integration wizard. Select _"Cloud-based"_, then _"Personal token"_. Click _"Next"_.
 
 ![Select personal token authentication](wz_step5_token.png)
 
-Provide username and personal token obtained in steps above.
+Provide your Jira host, your username (the email of your Atlassian account) and the personal token obtained in the steps above.
 
 ![Provide authentication info](wz_step6_token.png)
 
+### Basic authentication
 
-### OAuth 
+Jira Server and Data Center only. Bugsee signs in with the username and password of a Jira user; the credentials are encrypted at rest and in transit.
+
+:::info
+Consider creating a dedicated Jira user for Bugsee, with access limited to the projects you integrate.
+:::
+
+Start the Jira integration wizard, select _"On-premise"_, then _"Basic authentication"_. Click _"Next"_.
+
+Provide the host of your Jira instance (a fully qualified URL or a hostname), and the username and password of the Jira user Bugsee should act as.
+
+### OAuth 1.0a
+
+Use OAuth 1.0a with Jira Server and Data Center when basic authentication is not an option. On Jira Cloud, Atlassian deprecated it in favor of [OAuth 2.0](#oauth-20); the wizard still offers it there for existing application links.
 
 Before we can start configuring integration in Bugsee, your Jira instance need to be tuned a bit.
 
@@ -97,7 +126,7 @@ VLy6zImCFbJfPz1qbwIDAQAB
 
 Now, when you've prepared your Jira instance, let's configure integration in Bugsee.
 
-Start Bugsee integration wizard and select "OAuth" in the first step of integration wizard. Click _Next_.
+Start Bugsee integration wizard, select your hosting type, then _"OAuth 1.0a"_. Click _Next_.
 
 ![Select OAuth](wz_step1_oauth.png)
 
