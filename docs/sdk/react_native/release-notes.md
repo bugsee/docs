@@ -13,6 +13,21 @@ Release history for Bugsee React Native SDK 7.x: `@bugsee/react-native` and `@bu
 
 Each release lists the native SDKs it is built on. Their own changes are in the native SDK release notes: [Android](/sdk/android/release-notes) and [iOS](/sdk/ios/release-notes).
 
+## 7.0.0-beta6 (November 27 2026)
+
+Updates the Bugsee Android SDK the package is built on to **7.6.1**. There are no changes to the launch options or the JavaScript API, and the Gradle plugin stays at 4.1.1.
+
+**Changes**
+
+- **Bugsee Android SDK 7.6.1.** Fixes a native crash (SIGSEGV) during screen capture when an Activity or a `SurfaceView` is torn down mid-capture. See the [Android release notes](/sdk/android/release-notes).
+- `@bugsee/react-native-feedback` requires `@bugsee/react-native` `^7.0.0-beta6`.
+
+**Compatibility**
+
+- Android: Bugsee Android SDK 7.6.1, Bugsee Gradle plugin 4.1.1.
+- iOS: Bugsee iOS SDK 7.1.0.
+- `@bugsee/cli` 0.7.12.
+
 ## 7.0.0-beta5 (November 17 2026)
 
 Updates the Bugsee Gradle plugin the package builds against to **4.1.1** (it was 4.0.8). There are no changes to the JavaScript API.
