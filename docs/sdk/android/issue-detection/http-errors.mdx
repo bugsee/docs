@@ -32,7 +32,7 @@ Reports are deduplicated per `(method, normalised URL, status)` so a flapping en
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.DetectAndReportHttpErrors, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```
@@ -44,7 +44,7 @@ Bugsee.launch(this, "<APP_TOKEN>", options);
 
 Only **5xx server errors** are flagged today — `500`, `502`, `503`, `504`, and similar. 4xx responses are intentionally excluded; they typically reflect client-side issues (auth, validation, missing resource) that are part of normal operation and would otherwise dominate the noise.
 
-The detector subscribes to the same network event stream the SDK uses for the network breadcrumbs / request capture. Coverage is therefore equivalent to whatever network library you've wired into Bugsee — OkHttp, Ktor 2/3, Cronet, or the platform `HttpURLConnection`.
+The detector subscribes to the same network event stream the SDK uses for the network breadcrumbs / request capture. Coverage is therefore equivalent to network capture — the platform `HttpURLConnection` and the Android 14+ `HttpEngine` (core), or OkHttp, Ktor 2/3, and Cronet (extension modules).
 
 ## See also
 

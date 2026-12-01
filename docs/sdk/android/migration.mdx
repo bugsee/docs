@@ -59,11 +59,11 @@ The plugin automatically performs the following work at build time. None of it r
 | --- | --- | --- |
 | **Logcat capture** | Rewrites every `android.util.Log.*` static call site to forward through `BugseeLogAdapter` and then call the original `Log` method. | The 6.x in-process Logcat tail reader. |
 | **OkHttp capture** | Injects `BugseeOkHttpInterceptor` into every `OkHttpClient.Builder.build()` site. | `Bugsee.addNetworkLoggingToOkHttpBuilder(...)` and `addNetworkLoggingToOkHttpClient(...)`. |
-| **HttpEngine capture** | Wraps every `android.net.http.HttpEngine.Builder.build()` call site with `BugseeHttpEngineAdapter.wrapHttpEngine(...)`. | _New in 7.x — Android 14+ platform HTTP API was not supported in 6.x._ |
+| **HttpEngine capture** | Rewrites `android.net.http.HttpEngine.newUrlRequestBuilder(...)` call sites: wraps the request callback with `BugseeHttpEngineAdapter.wrapCallback(...)` and hooks `setHttpMethod`, `addHeader`, `setUploadDataProvider` and `UrlRequest.start()`. | _New in 7.x — Android 14+ platform HTTP API was not supported in 6.x._ |
 | **Compose touch capture** | Instruments `AndroidComposeView.dispatchTouchEvent` to forward to `BugseeComposeInputAdapter`. | _New in 7.x — Compose was not supported in 6.x._ |
 | **Compose secure modifier** | The Kotlin compiler plugin auto-injects `Modifier.bugseeSecure()` into password `TextField` call sites. | _New in 7.x._ |
 | **Native crash threading** | Injects `BugseeThreadAdapter.registerThread()` at the start of every `Runnable.run()` / `Thread.run()` to build the JVM↔native thread ID map used by the NDK crash reporter. | A 6.x runtime hack that hooked `Thread.start` reflectively. |
-| **APM operation dispatch** | Injects `BugseeOperationDispatcher.onXxxOperationStart/End()` around guarded I/O, network, DB, and `SharedPreferences` operations so the APM providers can emit `db.*` / `file.*` / `http.client` spans without runtime reflection. | _New in 7.x (APM did not exist)._ |
+| **APM operation dispatch** | Injects `BugseeOperationDispatcher.onXxxOperationStart/End()` around guarded I/O, network, DB, and `SharedPreferences` operations so the APM providers can emit `db.*` / `file.*` spans without runtime reflection. `http.client` spans come from network capture, not from operation dispatch. | _New in 7.x (APM did not exist)._ |
 | **Main-thread misuse detection** | Injects pre-call checks before the same set of guarded operations and reports violations to the SDK when the calling thread is the main thread. | _New in 7.x — pairs with `Options.DetectAndReportMainThreadMisuse`._ |
 | **Auto-install of extension modules** | Detects OkHttp / Ktor 2 / Ktor 3 / Cronet / Compose dependencies in your build and auto-adds the matching `bugsee-android-<name>` module at the same version as the plugin. | The single-artifact 6.x model where every capability lived in `bugsee-android`. |
 | **`BUILD_UUID` manifest injection** | Wires into AGP's merged-manifest transform pipeline to inject a per-build UUID. | The 6.x ad-hoc manifest placeholder. |
@@ -254,7 +254,7 @@ SDK options can also be configured via manifest metadata. Each `Options.*` const
 
 For enum-typed options, pass the enum value name as a string (e.g. `"High"` for `FrameRate.High`, `"Blocker"` for `IssueSeverity.Blocker`).
 
-Options passed programmatically via `Bugsee.launch(context, token, options)` take precedence over manifest values.
+Manifest and programmatic options are not merged. With the app token in the manifest, the SDK launches from the manifest before `Application.onCreate()`, and a later `Bugsee.launch(context, token, options)` is ignored (a warning is logged). To configure from code, set `com.bugsee.auto-init` to `false`: the map is then the complete option set, and manifest `com.bugsee.option.*` entries are not read.
 
 ### 2.2 Manual `Bugsee.launch(...)` overloads
 
@@ -398,7 +398,7 @@ In 6.x, `ShakeToTrigger` and `NotificationBarTrigger` defaulted to `true`. In 7.
 | `CrashReport` | `DetectAndReportCrash` |
 | `DetectAppExit` | `DetectAndReportExit` |
 | `DetectAppLaunchCrash` | `DetectAndReportEarlyCrash` |
-| _(not available)_ | `NdkOptions.DetectAndReport` (in the `bugsee-android-ndk` module — see [NDK options](/sdk/android/configuration/ndk)) |
+| `NdkCrashReport` (experimental, default `false`) | `NdkOptions.DetectAndReport` (moved to the `bugsee-android-ndk` module, default `true` once the module is added — see [NDK options](/sdk/android/configuration/ndk)) |
 | _(not available)_ | `DetectAndReportHang` |
 | _(not available)_ | `DetectAndReportMainThreadMisuse` |
 | _(not available)_ | `DetectAndReportHttpErrors` |

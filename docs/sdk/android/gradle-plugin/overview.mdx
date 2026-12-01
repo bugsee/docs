@@ -7,7 +7,7 @@ slug: "/sdk/android/gradle-plugin"
 
 The Bugsee Android Gradle plugin (`com.bugsee:bugsee-android-gradle-plugin`) is a **mandatory** part of the 7.x SDK. Even when you only depend on the core `bugsee-android` artifact, the plugin is what unlocks:
 
-- **APM** — DB, file-I/O, and network operation instrumentation that feeds `db.*` / `file.*` / `http.client` spans.
+- **APM** — DB and file-I/O instrumentation that feeds `db.*` / `file.*` spans (`http.client` spans come from network capture).
 - **Main-thread misuse detection** — pre-call checks around guarded I/O / network / DB / `SharedPreferences` operations.
 - **Network-client auto-install** — OkHttp, Ktor 2/3, and Cronet extensions pulled in automatically based on your dependency graph.
 - **Feedback auto-install** — extension modules wired by dependency detection.

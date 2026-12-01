@@ -101,9 +101,11 @@ In 7.0.0, HTTP-client capture is provided through dedicated extension modules ra
 - `bugsee-android-okhttp` (OkHttp 3+ and Picasso)
 - `bugsee-android-ktor-2` (Ktor 2.x)
 - `bugsee-android-ktor-3` (Ktor 3.x)
-- `bugsee-android-cronet` (Cronet / `HttpEngine`)
+- `bugsee-android-cronet` (Cronet, `org.chromium.net.CronetEngine`)
 
 OkHttp is wired up entirely at build time by the Gradle plugin — no call-site changes. Ktor and Cronet still require a one-line wire-up per client. OkHttp 2 is no longer supported.
+
+`HttpURLConnection` and the Android 14+ platform `HttpEngine` need no extension: the core `bugsee-android` captures them (`HttpEngine` through the Gradle plugin's `httpEngine` instrumentation).
 
 Details in the [network client docs](/sdk/android/network) and the [migration guide](/sdk/android/migration).
 

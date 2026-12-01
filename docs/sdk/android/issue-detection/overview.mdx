@@ -40,7 +40,7 @@ Every detector is gated by a single `Options.*` constant from `com.bugsee.librar
 - **As `AndroidManifest.xml` meta-data** — `<meta-data android:name="com.bugsee.option.detect.hang" android:value="true" />` under `<application>`.
 - **As an entry in the `Bugsee.launch(...)` options map** — `options.put(Options.DetectAndReportHang, true)`.
 
-Programmatic values take precedence over manifest values, so a meta-data default can be overridden at launch time per-build-flavor / per-environment. See [Configuration](/sdk/android/configuration) for the full options pipeline.
+The two ways are not merged. With the app token in the manifest, the SDK launches from the manifest meta-data and ignores a later `Bugsee.launch(..., options)` call (a warning is logged). For per-build-flavor / per-environment values, use flavor-specific manifests, or set `com.bugsee.auto-init` to `false` and pass the full options map at launch. See [Configuration](/sdk/android/configuration) for the full options pipeline.
 
 ## All detection option keys
 

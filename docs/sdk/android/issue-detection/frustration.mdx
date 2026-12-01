@@ -43,7 +43,7 @@ Each sub-detector produces a simulated error report through the standard SDK rep
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(Options.DetectFrustration, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```

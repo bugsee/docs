@@ -47,7 +47,7 @@ The manifest meta-data form accepts either the `MemoryLeakMode` enum constant na
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(LeakOptions.DetectMemoryLeaks, true);
 options.put(LeakOptions.DetectMemoryLeaksMode, MemoryLeakMode.DEEP_DEBUG_ONLY);
 options.put(LeakOptions.DetectMemoryLeaksDeepSampleRate, 0.25f);
@@ -77,7 +77,7 @@ The deep-dump sample rate gates **per-leak eligibility** for the heap dump. The 
   <TabItem value="programmatic" label="Programmatic">
 
 ```java
-HashMap<String, Object> options = new HashMap<>();
+HashMap<String, Serializable> options = new HashMap<>();
 options.put(LeakOptions.DetectThreadLeaks, true);
 Bugsee.launch(this, "<APP_TOKEN>", options);
 ```
