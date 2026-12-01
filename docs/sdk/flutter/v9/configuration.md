@@ -82,7 +82,7 @@ Future<void> main() async {
 |reportPrioritySelector|false|Allow user to modify priority when reporting manually|
 |screenshotToReport|true|Screenshot key to trigger report|
 |shakeToReport|true|Shake gesture to trigger report|
-|style|Default|Enumeration of Default, Dark and BasedOnStatusBar
+|style|BugseeIosVisualStyle.defaultColors|Style of the built-in reporting UI: `defaultColors`, `dark` or `basedOnStatusBar`|
 |videoEnabled|true|Enable video recording|
 |videoScale|1.0|Custom video scale|
 |frameRate|BugseeFrameRate.high|Specifies how often frames are captured|
@@ -91,6 +91,14 @@ Future<void> main() async {
 |maxDataSize|50|Bugsee will avoid using more disk space than specified (in MB). If total Bugsee data size exceeds specified value, oldest recordings (even not sent) will be removed. Value should not be smaller than 10|
 |captureDeviceAndNetworkNames|false|Capture device name, wifi SSID and mobile carrier name.|
 |viewHierarchyEnabled|true|Enable View hierarchy capturing|
+|maxNetworkBodySize|20480|The maximal size of network request/response body (in bytes)|
+|reportSummaryRequired|false|Controls whether Summary field is defined as mandatory in bug reporting UI|
+|reportDescriptionRequired|false|Controls whether Description field is defined as mandatory in bug reporting UI|
+|reportEmailRequired|false|Controls whether Email field is defined as mandatory in bug reporting UI|
+|reportLabelsEnabled|false|Controls whether Labels field is enabled in bug reporting UI|
+|reportLabelsRequired|false|Controls whether Labels field is defined as mandatory in bug reporting UI|
+|monitorBluetoothStatus|false|Constantly monitor Bluetooth status. Requires the "Privacy - Bluetooth Always Usage Description" key in Info.plist|
+|captureAVPlayer|false|Capture video in both inline and standalone video players. May incur some performance penalty|
 
 
 #### For Android
@@ -115,3 +123,12 @@ Future<void> main() async {
 |wifiOnlyUpload|false|Upload reports only when a device is connected to a WiFi network|
 |captureDeviceAndNetworkNames|false|Capture device name, wifi SSID and mobile carrier name.|
 |viewHierarchyEnabled|true|Enable View hierarchy capturing|
+|maxNetworkBodySize|20480|The maximal size of network request/response body (in bytes)|
+|reportSummaryRequired|false|Controls whether Summary field is defined as mandatory in bug reporting UI|
+|reportDescriptionRequired|false|Controls whether Description field is defined as mandatory in bug reporting UI|
+|reportEmailRequired|false|Controls whether Email field is defined as mandatory in bug reporting UI|
+|reportLabelsEnabled|false|Controls whether Labels field is enabled in bug reporting UI|
+|reportLabelsRequired|false|Controls whether Labels field is defined as mandatory in bug reporting UI|
+|notificationBarTrigger|true|Trigger bug report from notification bar|
+|ndkCrashReport|false|Catch and report native (NDK) application crashes|
+|videoQuality|BugseeVideoQuality.defaultQuality|Quality of the final encoded video: `defaultQuality` (up to 640x640), `medium` (up to 960x960) or `high` (up to 1280x1280)|

@@ -93,6 +93,14 @@ This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the curre
 - Feat: Updated dependencies to their latest versions
 - Breaking: Minimal supported Dart SDK version is now 3.0.0
 
+## 7.1.1 (March 17 2025)
+- Feat: Updated native SDKs to their latest versions (Android: [5.7.2](/sdk/android/v6/release-notes/#572-march-17-2025), iOS: [5.5.5](/sdk/ios/v6/release-notes/#555-february-13-2025))
+- Fix: More reliable stack trace capture
+
+## 7.1.0 (February 24 2025)
+- Feat: Updated native SDKs to their latest versions (Android: [5.7.0](/sdk/android/v6/release-notes/#570-february-12-2025), iOS: [5.5.5](/sdk/ios/v6/release-notes/#555-february-13-2025))
+- Note: Maintenance release of the 7.x line for apps on Dart 2.12 and later; 8.0.0 and later require Dart 3.0
+
 ## 7.0.0 (December 25 2023)
 - Feat: Updated native SDKs to their latest versions (Android: 4.2.1, iOS: 5.0.0)
 - Breaking: \[iOS\] Bitcode is not present in the resulting binaries any more
@@ -171,6 +179,12 @@ This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the curre
 
 ## 3.0.1 (May 16 2022)
 - Feat: Flutter 3 support
+- Feat: Updated native SDKs (Android: 2.1.2, iOS: 2.1.7)
+- Fix: Add the missing iOS platform declaration to the package
+
+## 3.0.0 (May 16 2022)
+- Feat: Flutter 3 support (Android: 2.1.0, iOS: 2.1.5)
+- Note: The package does not declare the iOS platform, so the plugin is not registered on iOS. Use 3.0.1 or later
 
 ## 2.1.2 (April 18 2022)
 - Feat: Update underlying SDKs to their latest versions
