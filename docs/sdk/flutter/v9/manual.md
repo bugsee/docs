@@ -46,7 +46,7 @@ try {
 
 ## View hierarchy
 
-By default Bugsee captures the view hierarchy when a report is created (the `viewHierarchyEnabled` launch option, see [Configuration](/sdk/flutter/v9/configuration/)). You can also capture it at a specific moment: each call adds a snapshot of the current screen to the next report. The call does nothing while Bugsee is not launched or `viewHierarchyEnabled` is `false`.
+By default Bugsee captures the view hierarchy when a report is created (the `viewHierarchyEnabled` launch option, see [Configuration](/sdk/flutter/v9/configuration/)). You can also capture it at a specific moment. Each call adds a snapshot of the current screen to the current recording, timestamped like any other event, so a report includes it when the snapshot falls within the recorded period (see `maxRecordingTime`). The call does nothing while Bugsee is not launched or `viewHierarchyEnabled` is `false`.
 
 ```dart
 await Bugsee.captureViewHierarchy();
