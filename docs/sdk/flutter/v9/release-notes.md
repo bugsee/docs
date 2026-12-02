@@ -12,6 +12,7 @@ This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the curre
 ## 9.0.5 (December 1 2026)
 - Fix: \[Android\] The plugin no longer uses `jcenter()`, which Gradle 9 removed. An app on Flutter 3.50 (Gradle 9, AGP 9) failed to build with `Could not find method jcenter()`. The plugin now resolves its dependencies from Google and Maven Central.
 - Feat: Updated the native iOS SDK to [6.3.2](/sdk/ios/v6/release-notes/#632-august-20-2026). The Android SDK stays at [6.0.4](/sdk/android/v6/release-notes/#604-june-22-2026).
+- Change: \[iOS\] iOS SDK 6.3.2 no longer captures `os_log` and `Logger` entries: the `CaptureOSLogs` option is still accepted but has no effect. The plugin never turns that option on, so reports change only for an app that set it with `setCustomOption`. Dart `print` in the app started from `Bugsee.launch(appRunCallback: ...)` is still recorded through `Bugsee.log`. See [Logs](/sdk/flutter/v9/logs/).
 - No API changes.
 
 ## 9.0.4 (August 18 2026)
