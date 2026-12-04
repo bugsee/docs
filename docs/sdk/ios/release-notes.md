@@ -363,7 +363,7 @@ changed since 7.0.0-beta7.
 - The minimum deployment target moves from iOS 13 to **iOS 15**, and from tvOS 13 to
   **tvOS 15**. Xcode 27 no longer builds for anything older. visionOS 1 is unchanged.
 - Swift Package Manager is the only distribution channel for 7.x. CocoaPods and Carthage
-  are retired. A manual `Bugsee.xcframework.zip` download remains available.
+  are retired. A manual download (`Bugsee-<version>.zip`) remains available.
 
 **Breaking changes**
 

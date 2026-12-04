@@ -13,7 +13,7 @@ This page documents Bugsee React Native SDK **7.x**, which is in beta and can ch
 :::
 
 :::note
-This guide compares `react-native-bugsee` 6.0.x with `@bugsee/react-native` `7.0.0-beta5`. If you are setting up a new project, start from [Installation](/sdk/react_native/installation) instead.
+This guide compares `react-native-bugsee` 6.0.x with `@bugsee/react-native` `7.0.0-beta6`. If you are setting up a new project, start from [Installation](/sdk/react_native/installation) instead.
 :::
 
 This guide walks through every public-API change between the 6.x package (`react-native-bugsee`) and the 7.x package (`@bugsee/react-native`, plus `@bugsee/react-native-feedback` for the feedback chat).
@@ -74,7 +74,7 @@ On the legacy architecture the 7.x package fails when it is imported. See [Overv
 | | 6.x | 7.x |
 | --- | --- | --- |
 | iOS SDK | The `Bugsee` pod from CocoaPods trunk, or `Bugsee.xcframework` copied in by hand | Brought by the package: its `Package.swift` with React Native's Swift Package Manager integration (0.87 and later), or its podspec, which downloads and vendors the XCFramework during `pod install`. Remove a hand-copied `Bugsee.xcframework`. |
-| Android SDK | `com.bugsee:bugsee-android:+` (any version) | `com.bugsee:bugsee-android` 7.6.0, plus its NDK and OkHttp modules, pinned by the package |
+| Android SDK | `com.bugsee:bugsee-android:+` (any version) | `com.bugsee:bugsee-android` 7.6.1, plus its NDK and OkHttp modules, pinned by the package |
 | Android Gradle plugin | Not needed | The Bugsee Gradle plugin (`com.bugsee.android.gradle`), for `fetch`/XHR network capture on Android and for the R8 mapping and native-symbol uploads. See [Symbolication: Android](/sdk/react_native/symbolication/android). |
 
 Without the Bugsee Gradle plugin, a 7.x Android app builds and runs, but records no `fetch` or `XMLHttpRequest` traffic. See [Installation](/sdk/react_native/installation#android).
