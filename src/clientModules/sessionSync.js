@@ -148,7 +148,7 @@ export function onRouteDidUpdate() {
     // A demo account is not a person to answer: the chat treats it as a guest
     var user = isAuthenticated ? sessionData.user : null;
     updateSupportChatVisitor(
-      user ? {name: user.name || '', email: user.email || '', id: user._id || user.id || ''} : null
+      user ? {name: user.name || '', email: user.email || '', id: user.chat_id || ''} : null
     );
   }
 
