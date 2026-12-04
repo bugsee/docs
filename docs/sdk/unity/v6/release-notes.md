@@ -56,16 +56,21 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 - Feat: Updated native SDKs to their latest versions (Android: 5.4.1, iOS: 5.3.2)
 - Feat: \[Android\] 16KB memory pages support
 
-## 5.2.0 (April 23 2024)
+## 5.2.0 (April 24 2024)
 - Fix: \[Android\] In some cases, video before FG->BG->FG transitions may be absent
 - Note: \[Android\] compileSdkVersion 34 and up is now required
+- Note: The package available for download was rebuilt on June 14 2024 with Android SDK [5.0.5](/sdk/android/v6/release-notes/#505-may-28-2024) and iOS SDK [5.0.2](/sdk/ios/v6/release-notes/#502-april-11-2024)
 
 ## 5.1.0 (April 11 2024)
 - Feat: Updated native SDKs to their latest versions (Android: 4.2.4, iOS: 5.0.2)
+- Note: The package available for download was rebuilt with Android SDK [5.0.2](/sdk/android/v6/release-notes/#502-april-19-2024) and uploaded on April 24 2024, so it also requires compileSdkVersion 34 (see 5.2.0)
 
 ## 5.0.0 (January 10 2024)
 - Feat: Updated native SDKs to their latest versions (Android: 4.2.1, iOS: 5.0.0)
 - Breaking: \[iOS\] Bitcode is not present in the resulting binaries any more
+
+## 4.1.0 (December 6 2023)
+- Feat: Updated native SDKs to their latest versions (Android: [4.2.1](/sdk/android/v6/release-notes/#421-november-14-2023), iOS: [4.1.0](/sdk/ios/v6/release-notes/#410-october-27-2023))
 
 ## 4.0.0 (October 2 2023)
 - Feat: Updated native SDKs to their latest versions (Android: [4.0.1](/sdk/android/v6/release-notes/#401-september-30-2023), iOS: [4.0.1](/sdk/ios/v6/release-notes/#401-september-30-2023))
@@ -103,6 +108,7 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 - Feature: Update native SDKs to the latest versions (Android: 3.0.0, iOS: 3.0.0)
 - Note: Please refer to the underlying SDKs release notes to get the detailed list of changes: [Android](/sdk/android/v6/release-notes/#300-august-19-2022) / [iOS](/sdk/ios/v6/release-notes/#300-september-1-2022)
 - Note: On iOS, “OSLog.framework” needs to be added to your project with Bugsee in Xcode into “Frameworks, Libraries and Embedded Content” to fix this. This is required as now Bugsee is able to intercept OSLog-based logged data.
+- Note: The package available for download was rebuilt on November 3 2022 with Android SDK [3.0.1](/sdk/android/v6/release-notes/#301-october-26-2022) and iOS SDK [3.1.1](/sdk/ios/v6/release-notes/#311-october-25-2022), with which OSLog.framework is optional (see 3.0.1)
 
 
 ## 2.0.3 (August 16 2022)
@@ -185,9 +191,15 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 ## 1.3.0 (Dec 11 2018)
 - Update: Native SDKs are updated to their latest versions (contains fixes for known issues)
 
-## 1.2.10 (Oct 26 2018)
+## 1.2.11 (Oct 26 2018)
 - Feature: attachments are supported now both on iOS and Android platforms [read more](/sdk/unity/v6/custom/)
 - Fix: handle exceptions, thrown from worker threads, properly
+- Fix: \[Android\] Unhandled exceptions that Unity catches and logs on the main thread are now reported
+- Change: \[Android\] Default VideoMode is now None (was V3)
+- Updated native SDK: Android SDK 1.13.3 (iOS SDK 1.18.15 is unchanged)
+
+## 1.2.10 (Oct 8 2018)
+- Fix: On Unity versions before 5.4, the same exception no longer gets a different signature every time (a random value was part of it)
 
 ## 1.2.9 (Sep 24 2018)
 - Update iOS to 1.18.15 to fix iOS12 crash when collecting extended crash data
@@ -203,8 +215,9 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 - Feature: Video on Android is now disabled by default
 - Updated native SDK: iOS 1.18.0 and Android SDK 1.11.8
 - Minor bug fixes
+- Note: The package available for download was rebuilt on Aug 27 2018 with iOS SDK 1.18.11 and Android SDK 1.12.9; apart from its version number it is identical to 1.2.8
 
-## 1.2.6 (Mar 9 2018)
-- Updated native SDK: iOS 1.17.20
+## 1.2.6 (Mar 14 2018)
+- Updated native SDK: iOS 1.17.20 and Android SDK 1.11.6
 - Feature: VideoScale option [read more](/sdk/unity/v6/configuration/)
 - Minor bug fixes
