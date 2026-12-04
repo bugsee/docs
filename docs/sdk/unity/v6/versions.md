@@ -11,11 +11,13 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 
 ## Latest stable
 
-[Latest stable (6.0.2)](https://download.bugsee.com/sdk/unity/BugseeUnity-stable.unitypackage?v=6.0.2)
+[Latest stable (6.0.3)](https://download.bugsee.com/sdk/unity/BugseeUnity-stable.unitypackage?v=6.0.3)
 
 ## All releases
 
+- [6.0.3](https://download.bugsee.com/sdk/unity/BugseeUnity-6.0.3.unitypackage)
 - [6.0.2](https://download.bugsee.com/sdk/unity/BugseeUnity-6.0.2.unitypackage)
+- [6.0.1](https://download.bugsee.com/sdk/unity/BugseeUnity-6.0.1.unitypackage)
 - [5.3.9](https://download.bugsee.com/sdk/unity/BugseeUnity-5.3.9.unitypackage)
 - [5.3.8](https://download.bugsee.com/sdk/unity/BugseeUnity-5.3.8.unitypackage)
 - [5.3.7](https://download.bugsee.com/sdk/unity/BugseeUnity-5.3.7.unitypackage)
