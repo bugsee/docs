@@ -6,9 +6,9 @@
 // bugsee/support-chat repo publishes a new file on every change to the widget (workflow "Publish
 // widget to CDN"; the URL and the integrity value are in its run summary). Nothing here changes until
 // these two constants are edited together, and rolling back is pointing them at an older file.
-const SCRIPT = 'https://cdn.bugsee.com/support-chat/widget.bafb4b099d2297cc.js';
+const SCRIPT = 'https://cdn.bugsee.com/support-chat/widget.b4835dcdf2409234.js';
 // The browser refuses the file unless it hashes to this, so a replaced file on the CDN never runs here.
-const INTEGRITY = 'sha384-yNJp+m3rzGuPyqh05PriqNQheOgm90QL+lUl6F4r2ffUtNF1rdlewNAgNEGHDUVi';
+const INTEGRITY = 'sha384-01PGIlgnXqJYe1UYal9leCU00cXOnSHCspzV47wA5qdeO7DfGj6UpjXkn9+yeMec';
 
 // The widget's backend (WebSocket, uploads). Loaded from the CDN, the widget cannot work out where it
 // lives from its own address, so it is always given explicitly.
