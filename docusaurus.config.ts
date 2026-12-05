@@ -41,19 +41,11 @@ const config: Config = {
     { tagName: 'meta', attributes: { name: 'google-site-verification', content: 'pSQYyObzOo2o2ch9t0rRUGMYzIsh7AfP50AK0PRVw5Q' } },
   ],
 
-  scripts: [
-    {
-      src: 'https://embed.tawk.to/620e8c80a34c24564126d396/1fs4d9lsb',
-      async: true,
-      charset: 'UTF-8',
-      crossorigin: '*',
-    },
-  ],
-
   clientModules: [
     './src/clientModules/sessionSync.js',
     './src/clientModules/tokenReplacer.js',
     './src/clientModules/mobileTable.js',
+    './src/clientModules/supportChat.js',
     './src/clientModules/chatLink.js',
     './src/clientModules/aiPageActions.js',
   ],
