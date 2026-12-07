@@ -849,9 +849,12 @@ Bugsee.setNetworkEventFilter { event, decision in
 ### 7.2 `includeVideo:` overloads and `logError:labels:` are gone
 
 `uploadWithSummary:…:includeVideo:` loses its last parameter. Drop the argument; the shorter
-overload already exists in 6.x. `logError:labels:includeVideo:` and `logError:labels:` are
-gone too: call `logError:`, and add labels in `bugseeAttachmentsForReport:` (see
-[§7.5](#75-bugseeexceptionloggingoptions-is-gone) for how far such a label reaches).
+overload already exists in 6.x. To leave the video out (`includeVideo:NO`), call
+`uploadWithSummary:description:severity:labels:options:` with `BugseeReportOptionVideoIncluded`
+set to `@NO` instead. `logError:labels:includeVideo:` and `logError:labels:` are gone too: call
+`logError:`, or `logError:options:` to leave the video out, and add labels in
+`bugseeAttachmentsForReport:` (see [§7.5](#75-bugseeexceptionloggingoptions-is-gone) for how far
+such a label reaches).
 
 <Tabs groupId="lang-ios">
   <TabItem value="objective-c" label="Objective-C">
@@ -863,6 +866,14 @@ gone too: call `logError:`, and add labels in `bugseeAttachmentsForReport:` (see
 
 // 7.x
 [Bugsee uploadWithSummary:@"s" description:@"d" severity:BugseeSeverityHigh labels:nil];
+
+// 6.x, without video
+[Bugsee uploadWithSummary:@"s" description:@"d" severity:BugseeSeverityHigh
+                   labels:nil includeVideo:NO];
+
+// 7.x, without video
+[Bugsee uploadWithSummary:@"s" description:@"d" severity:BugseeSeverityHigh
+                   labels:nil options:@{BugseeReportOptionVideoIncluded: @NO}];
 
 // 6.x
 [Bugsee logError:error labels:@[@"checkout"]];
@@ -882,6 +893,14 @@ Bugsee.upload(summary: "s", description: "d", severity: BugseeSeverityHigh,
 // 7.x
 Bugsee.upload(summary: "s", description: "d", severity: BugseeSeverityHigh, labels: nil)
 
+// 6.x, without video
+Bugsee.upload(summary: "s", description: "d", severity: BugseeSeverityHigh,
+              labels: nil, includeVideo: false)
+
+// 7.x, without video
+Bugsee.upload(summary: "s", description: "d", severity: BugseeSeverityHigh,
+              labels: nil, options: [BugseeReportOptionVideoIncluded: false])
+
 // 6.x
 Bugsee.logError(error: error, labels: ["checkout"])
 
@@ -891,6 +910,8 @@ Bugsee.logError(error: error)
 
   </TabItem>
 </Tabs>
+
+See [Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report).
 
 7.x also adds a two-argument `uploadWithSummary:description:`.
 
@@ -917,11 +938,11 @@ be uploaded, and whatever you change on it is what gets uploaded.
   `BugseeOptionReportingDefault*Priority` options: an out-of-range default leaves the
   report's severity unset.
 
-New on the report: `reportId`, `summary`, `reportDescription`, `email`, its attributes
-(`getAttribute:`, `setAttribute:withValue:`, `removeAttribute:`, `clearAllAttributes`),
+New on the report: `reportId`, `summary`, `reportDescription`, `email`, `videoIncluded`, its
+attributes (`getAttribute:`, `setAttribute:withValue:`, `removeAttribute:`, `clearAllAttributes`),
 `addLabel:` / `addLabels:` / `clearLabels`, and `addAttachment:` / `clearAttachments`.
-Attachments added on the report during the delegate call share the delegate's budget of three
-attachments of at most 3 MB each.
+A report holds at most 5 attachments of at most 3 MB each, however they were added, and the
+delegate adds at most 3 of those it returns; see [Attachments](/sdk/ios/report-handler#attachments).
 
 <Tabs groupId="lang-ios">
   <TabItem value="objective-c" label="Objective-C">
@@ -950,27 +971,31 @@ func bugsee(attachmentsFor report: BugseeReport) -> [BugseeAttachment] {
 
 ### 7.5 `BugseeExceptionLoggingOptions` is gone
 
-`logException` takes the exception domain and the number of frames to skip as parameters, as
-on Android 7.x. `BugseeExceptionLoggingOptions`, `BugseeMergingRulesSkipFramesKey` and both
-`options:` overloads are removed.
+`BugseeExceptionLoggingOptions` and `BugseeMergingRulesSkipFramesKey` are removed.
+`logException` takes the exception domain and the number of frames to skip as parameters. Its
+`options:` overloads keep their selectors but take an options dictionary, keyed by the
+`BugseeReportOption*` constants, instead of a `BugseeExceptionLoggingOptions` object.
 
 | 6.x | 7.x |
 | --- | --- |
-| `logException:options:completion:` with `nil` options | `logException:completion:` |
-| `logException:reason:options:completion:` with `nil` options | `logException:reason:completion:` |
-| `logException:options:completion:` with options | `logException:domain:skipFrames:completion:` |
-| `logException:reason:options:completion:` with options | `logException:reason:domain:skipFrames:completion:` |
-| `exceptionDomain` | `domain:` |
-| `mergingRules[BugseeMergingRulesSkipFramesKey]` | `skipFrames:` |
+| `logException:options:completion:` with `nil` options | Unchanged, or `logException:completion:` |
+| `logException:reason:options:completion:` with `nil` options | Unchanged, or `logException:reason:completion:` |
+| `logException:options:completion:` with options | `logException:domain:skipFrames:completion:`, or `logException:options:completion:` with an options dictionary |
+| `logException:reason:options:completion:` with options | `logException:reason:domain:skipFrames:completion:`, or `logException:reason:options:completion:` with an options dictionary |
+| `exceptionDomain` | `domain:`, or the `BugseeReportOptionDomain` key |
+| `mergingRules[BugseeMergingRulesSkipFramesKey]` | `skipFrames:`, or the `BugseeReportOptionSkipFrames` key |
 | `labels` | `addLabels:` on the report in `bugseeAttachmentsForReport:` — see [§7.4](#74-the-report-the-delegate-receives-is-live) |
-| `includeVideo` | — leaving the video out of a single report is not supported |
+| `includeVideo` | The `BugseeReportOptionVideoIncluded` key — see below |
 
 A 6.x call that passed an options object without setting `includeVideo` to `YES` filed its
-report without video. In 7.x the same call files it with video.
+report without video. In 7.x a report includes the video unless you leave it out: set
+`BugseeReportOptionVideoIncluded` to `@NO` (Swift `false`). See
+[Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report).
 
 `domain` is recorded with the report. `skipFrames` is how many top frames of the stack
 recorded for the report are left out of its signature, which groups reports into issues;
-a negative value counts as `0`.
+a negative value counts as `0`. The options dictionary is described in
+[Crash & error reporting](/sdk/ios/manual/crash-error-reporting#per-call-options).
 
 <Tabs groupId="lang-ios">
   <TabItem value="objective-c" label="Objective-C">
@@ -985,6 +1010,12 @@ options.mergingRules = @{BugseeMergingRulesSkipFramesKey : @1};
 
 // 7.x
 [Bugsee logException:exception domain:@"Payments" skipFrames:1 completion:nil];
+
+// 7.x, with an options dictionary
+[Bugsee logException:exception
+             options:@{BugseeReportOptionDomain: @"Payments",
+                       BugseeReportOptionSkipFrames: @1}
+          completion:nil];
 
 // 7.x labels, in your BugseeDelegate
 - (NSArray<BugseeAttachment *> *)bugseeAttachmentsForReport:(BugseeReport *)report {
@@ -1009,6 +1040,12 @@ Bugsee.logException(exception: exception, options: options, completion: nil)
 // 7.x
 Bugsee.logException(exception: exception, domain: "Payments", skipFrames: 1, completion: nil)
 
+// 7.x, with an options dictionary
+Bugsee.logException(exception: exception,
+                    options: [BugseeReportOptionDomain: "Payments",
+                              BugseeReportOptionSkipFrames: 1],
+                    completion: nil)
+
 // 7.x labels, in your BugseeDelegate
 func bugsee(attachmentsFor report: BugseeReport) -> [BugseeAttachment] {
     if report.type == BugseeReportTypeError {
@@ -1032,7 +1069,8 @@ On simulators and Mac Catalyst `logError:` and `logException` file nothing; the 
 
 In 7.0, `-[BugseeExtendedReport exportVideoToPath:withCompletion:]` (Swift
 `exportVideo(path:completion:)`) calls its completion without writing a video file. The video
-is still part of the report you upload with `uploadReport:`. Code that read the exported file
+is still part of the report you upload with `uploadReport:`, unless you set `videoIncluded` to
+`NO`. Code that read the exported file
 must check that the file exists, which the 6.x documentation already advised.
 
 ### 7.7 New: a report handler
@@ -1040,8 +1078,9 @@ must check that the file exists, which the 6.x documentation already advised.
 `+[Bugsee setReportHandler:]` takes an object conforming to `BugseeReportHandler`. Its two
 optional callbacks, `onBeforeReportCreated` and `onAfterReportCreated`, receive every report —
 bug, error and crash, including a crash recovered at the next launch — as the same live
-`BugseeReport`, and must call their `completion`. Set the handler before `launchWithToken:` so
-it also sees the recovered reports. The `BugseeDelegate` callbacks keep working alongside it.
+`BugseeReport`, and must call their `completion`. They are never called on the main thread. Set
+the handler before `launchWithToken:` so it also sees the recovered reports. The `BugseeDelegate`
+callbacks keep working alongside it.
 
 <Tabs groupId="lang-ios">
   <TabItem value="objective-c" label="Objective-C">
@@ -1069,7 +1108,7 @@ it also sees the recovered reports. The `BugseeDelegate` callbacks keep working 
 
 ```swift
 final class MyReportHandler: NSObject, BugseeReportHandler {
-    func onBeforeReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
+    nonisolated func onBeforeReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
         report.labels = ["beta"]
     }
 }
@@ -1438,11 +1477,11 @@ Renamed — a plain search and replace does most of these.
 | `setEmail:` / `getEmail` / `clearEmail` | `setUserIdentifier:` / `getUserIdentifier` / `clearUserIdentifier` |
 | Swift `clearAllAttribute()` (deprecated alias since 6.1.0, removed in 7.0) | Swift `clearAllAttributes()` |
 | `testExceptionCrash` / `testSignalCrash` | `testCrash` |
-| `uploadWithSummary:…:includeVideo:` | `uploadWithSummary:description:severity:labels:` |
-| `logError:labels:includeVideo:` / `logError:labels:` | `logError:`; labels through the delegate's report — see [§7.2](#72-includevideo-overloads-and-logerrorlabels-are-gone) |
-| `logException:options:completion:` | `logException:completion:` / `logException:domain:skipFrames:completion:` — see [§7.5](#75-bugseeexceptionloggingoptions-is-gone) |
-| `logException:reason:options:completion:` | `logException:reason:completion:` / `logException:reason:domain:skipFrames:completion:` |
-| `BugseeExceptionLoggingOptions` | `domain:` / `skipFrames:` parameters of `logException`; labels through the delegate's report |
+| `uploadWithSummary:…:includeVideo:` | `uploadWithSummary:description:severity:labels:`; without video, `uploadWithSummary:description:severity:labels:options:` — see [§7.2](#72-includevideo-overloads-and-logerrorlabels-are-gone) |
+| `logError:labels:includeVideo:` / `logError:labels:` | `logError:`, or `logError:options:` without video; labels through the delegate's report — see [§7.2](#72-includevideo-overloads-and-logerrorlabels-are-gone) |
+| `logException:options:completion:` | `logException:completion:` / `logException:domain:skipFrames:completion:`, or the same selector with an options dictionary — see [§7.5](#75-bugseeexceptionloggingoptions-is-gone) |
+| `logException:reason:options:completion:` | `logException:reason:completion:` / `logException:reason:domain:skipFrames:completion:`, or the same selector with an options dictionary |
+| `BugseeExceptionLoggingOptions` | `domain:` / `skipFrames:` parameters of `logException`, or an options dictionary keyed by `BugseeReportOption*`; labels through the delegate's report |
 | Swift `Bugsee.launch(token:options:)` _(dictionary)_ | Swift `Bugsee.launch(token:dictionaryOptions:)` |
 | Swift `Bugsee.relaunch(options:)` _(dictionary)_ | Swift `Bugsee.relaunch(dictionaryOptions:)` |
 | Swift `Bugsee.uploadReport(_:)` | Swift `Bugsee.upload(_:)` |

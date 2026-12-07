@@ -1,6 +1,6 @@
 ---
 title: "Crash & error reporting"
-description: "Report handled errors and exceptions from code with the Bugsee iOS SDK 7.x — logError, logException with domain and skipFrames, forwarding unhandled exceptions, and testing crash capture."
+description: "Report handled errors and exceptions from code with the Bugsee iOS SDK 7.x — logError, logException with domain and skipFrames, per-call options, forwarding unhandled exceptions, and testing crash capture."
 sidebar_position: 2
 slug: "/sdk/ios/manual/crash-error-reporting"
 ---
@@ -118,6 +118,66 @@ Bugsee.logException(name: "CouponError",
   helper of yours, so the helper's frames do not make all of them one issue. A negative value
   counts as `0`.
 
+### Per-call options
+
+`logError:options:`, `logException:options:completion:` and
+`logException:reason:options:completion:` take an options dictionary that applies to the one report
+the call files:
+
+<Tabs groupId="lang-ios">
+  <TabItem value="objective-c" label="Objective-C">
+
+```objectivec
+[Bugsee logError:error options:@{BugseeReportOptionVideoIncluded: @NO}];
+
+[Bugsee logException:exception
+             options:@{BugseeReportOptionDomain: @"Payments",
+                       BugseeReportOptionSkipFrames: @1,
+                       BugseeReportOptionVideoIncluded: @NO}
+          completion:nil];
+
+[Bugsee logException:@"CouponError"
+              reason:@"Coupon service returned an empty response"
+             options:@{BugseeReportOptionDomain: @"Payments"}
+          completion:nil];
+```
+
+  </TabItem>
+  <TabItem value="swift" label="Swift">
+
+```swift
+Bugsee.logError(error: error, options: [BugseeReportOptionVideoIncluded: false])
+
+Bugsee.logException(exception: exception,
+                    options: [BugseeReportOptionDomain: "Payments",
+                              BugseeReportOptionSkipFrames: 1,
+                              BugseeReportOptionVideoIncluded: false],
+                    completion: nil)
+
+Bugsee.logException(name: "CouponError",
+                    reason: "Coupon service returned an empty response",
+                    options: [BugseeReportOptionDomain: "Payments"],
+                    completion: nil)
+```
+
+  </TabItem>
+</Tabs>
+
+| Key | Value | Read by |
+| --- | --- | --- |
+| `BugseeReportOptionVideoIncluded` | A boolean. `@NO` (Swift `false`) leaves the video out of the report and keeps everything else. `@0` and `@1` are numbers, not booleans, and are ignored. See [Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report) | `logError:options:`, both `logException` `options:` overloads, and [`uploadWithSummary:description:severity:labels:options:`](/sdk/ios/manual/bug-reporting#upload-a-report-without-ui) |
+| `BugseeReportOptionDomain` | An `NSString`. Means what `domain:` means above | `logException` only |
+| `BugseeReportOptionSkipFrames` | An `NSNumber` holding an integer, not a boolean. Means what `skipFrames:` means above | `logException` only |
+
+- A key that is missing, or set to `NSNull`, takes its default. Options may be `nil`.
+- A value of the wrong type is ignored, and Bugsee logs a message to the console, so a mistyped
+  value never drops data you did not ask to drop. A key the call does not read is ignored.
+- The dictionary is read before the call returns and is not kept.
+- `BugseeReportOptionVideoIncluded` is the report's initial `videoIncluded`: a
+  [report handler](/sdk/ios/report-handler) still sees it and can change it.
+- In Swift these overloads are `logError(error:options:)`, `logException(exception:options:completion:)`
+  and `logException(name:reason:options:completion:)`.
+
 ### Completion
 
 The `completion` block runs once the report has been handed over for filing, and also when
@@ -210,6 +270,10 @@ Bugsee.logUnhandledException(name: "FatalStateError",
 
   </TabItem>
 </Tabs>
+
+This works from the moment you call `launchWithToken:`, also while the launch waits for the app to
+become active: the crash is stored and reported at the next launch. While crash reporting is off
+(`crashReport` set to `NO`, or after `stop`), nothing is reported.
 
 On simulators and Mac Catalyst nothing is filed; the completion is still called.
 
