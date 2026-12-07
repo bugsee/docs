@@ -328,6 +328,7 @@
         "libmonobdwgc",
         "libmono",
         "dsymutil",
-        "readelf"
+        "readelf",
+        "nonisolated"
     ]
 }

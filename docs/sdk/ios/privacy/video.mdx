@@ -1,6 +1,6 @@
 ---
 title: "Privacy and video"
-description: "How to keep sensitive content out of Bugsee iOS video, screenshots and touch data: automatic masking, secure views, secure rectangles, WebView elements, blackout and lower-detail capture."
+description: "How to keep sensitive content out of Bugsee iOS video, screenshots and touch data: automatic masking, secure views, secure rectangles, WebView elements, blackout, lower-detail capture, and leaving the video out of a single report."
 sidebar_position: 1
 slug: "/sdk/ios/privacy/video"
 ---
@@ -13,8 +13,8 @@ Looking for the previous SDK? See the [6.x video privacy page](/sdk/ios/v6/priva
 :::
 
 Bugsee records the screen as video, attaches a screenshot to the report, and records touches
-and gestures. Everything on this page applies to all three: an area hidden from the video is
-also blanked in the report screenshot, and touches inside it are dropped from the report.
+and gestures. The ways of hiding content on this page apply to all three: an area hidden from the
+video is also blanked in the report screenshot, and touches inside it are dropped from the report.
 
 ## Disabling video
 
@@ -47,6 +47,169 @@ Bugsee.launch(token: "<your_app_token>", options: options)
 
   </TabItem>
 </Tabs>
+
+## Leave the video out of a report
+
+To send one report without its video, set its `videoIncluded` to `NO` (`YES` by default).
+Everything else in the report stays: logs, network events, the screenshot, attachments and the view
+hierarchy. Recording goes on, and other reports include their video as usual.
+
+The uploaded report lists the video as absent, with the reason `excluded_by_app`, or a more
+specific one such as `not_enabled` or `low_disk_memory` when that is why there is no video.
+
+| Where | How |
+| --- | --- |
+| [A report you build in code](#a-report-you-build-in-code) | `videoIncluded` on the `BugseeExtendedReport`, before `uploadReport:` |
+| [A report handler](#in-a-report-handler) | `videoIncluded` on the `BugseeReport` it receives, for any report |
+| [The call that files the report](#per-call-option) | `BugseeReportOptionVideoIncluded` in the options of `uploadWithSummary:…options:`, `logError:options:` or the `options:` variants of `logException` |
+| [The delegate's `bugseeAttachmentsForReport:`](#in-bugseeattachmentsforreport) | `videoIncluded` on the `BugseeReport` it receives. Best effort |
+
+### A report you build in code
+
+<Tabs groupId="lang-ios">
+  <TabItem value="objective-c" label="Objective-C">
+
+```objectivec
+[Bugsee createReportWithCompletion:^(BugseeExtendedReport *report) {
+    if (report == nil) {
+        return; // Bugsee is not running
+    }
+    [report setSummary:@"Payment form does not submit"];
+    report.videoIncluded = NO;
+    [Bugsee uploadReport:report];
+}];
+```
+
+  </TabItem>
+  <TabItem value="swift" label="Swift">
+
+```swift
+Bugsee.createReport { report in
+    guard let report else {
+        return // Bugsee is not running
+    }
+    report.setSummary("Payment form does not submit")
+    report.videoIncluded = false
+    Bugsee.upload(report)
+}
+```
+
+  </TabItem>
+</Tabs>
+
+The value is read when the report is uploaded with `uploadReport:`; a change after that has no
+effect. See [Build a report in code](/sdk/ios/manual/bug-reporting#build-a-report-in-code).
+
+### In a report handler
+
+A [report handler](/sdk/ios/report-handler) sees every report, so it can decide by the report's
+type, labels or attributes:
+
+<Tabs groupId="lang-ios">
+  <TabItem value="objective-c" label="Objective-C">
+
+```objectivec
+- (void)onAfterReportCreated:(BugseeReport *)report
+               isTerminating:(BOOL)isTerminating
+                  completion:(BugseeEmptyBlock)completion {
+    // No video in error reports
+    if ([report.type isEqualToString:BugseeReportTypeError]) {
+        report.videoIncluded = NO;
+    }
+    completion();
+}
+```
+
+  </TabItem>
+  <TabItem value="swift" label="Swift">
+
+```swift
+nonisolated func onAfterReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
+    // No video in error reports
+    if report.type == BugseeReportTypeError {
+        report.videoIncluded = false
+    }
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Nothing is deleted when you set `NO`, so the handler can set it back to `YES`, also for a report
+whose call passed the per-call option below.
+
+### Per-call option
+
+`uploadWithSummary:description:severity:labels:options:`, `logError:options:`,
+`logException:options:completion:` and `logException:reason:options:completion:` take an options
+dictionary. `BugseeReportOptionVideoIncluded` set to `@NO` (Swift `false`) leaves the video out of
+the report the call files:
+
+<Tabs groupId="lang-ios">
+  <TabItem value="objective-c" label="Objective-C">
+
+```objectivec
+NSDictionary *noVideo = @{BugseeReportOptionVideoIncluded: @NO};
+
+[Bugsee uploadWithSummary:@"Payment form does not submit"
+              description:@""
+                 severity:BugseeSeverityHigh
+                   labels:@[@"payments"]
+                  options:noVideo];
+
+[Bugsee logError:error options:noVideo];
+
+[Bugsee logException:exception options:noVideo completion:nil];
+```
+
+  </TabItem>
+  <TabItem value="swift" label="Swift">
+
+```swift
+let noVideo: [String: Any] = [BugseeReportOptionVideoIncluded: false]
+
+Bugsee.upload(summary: "Payment form does not submit",
+              description: "",
+              severity: BugseeSeverityHigh,
+              labels: ["payments"],
+              options: noVideo)
+
+Bugsee.logError(error: error, options: noVideo)
+
+Bugsee.logException(exception: exception, options: noVideo, completion: nil)
+```
+
+  </TabItem>
+</Tabs>
+
+- Only a boolean counts. `@0` and `@1` are numbers, not booleans: like any value of the wrong type,
+  they are ignored, and Bugsee logs a message to the console.
+- The option is the report's initial `videoIncluded`. A report handler still sees it and can change
+  it.
+- On simulators and Mac Catalyst `logError:` and `logException` file nothing.
+
+The other keys of the dictionary are described in
+[Crash & error reporting](/sdk/ios/manual/crash-error-reporting#per-call-options).
+
+### In `bugseeAttachmentsForReport:`
+
+`BugseeDelegate`'s `bugseeAttachmentsForReport:`, in either form, receives the same `BugseeReport`.
+The video has already been exported by then, so setting `videoIncluded` to `NO` there is best
+effort: it takes effect only when Bugsee actually calls the method for that report. Setting `YES`
+there cannot bring back a video that was left out earlier. To be sure the video is left out, set it
+before the report is submitted: in a report handler, on the `BugseeExtendedReport`, or with the
+per-call option.
+
+### What it does not do
+
+- **It does not redact frames already captured.** Only the video of this report is left out. A
+  later report whose recording overlaps the same moments includes them, unless it leaves its video
+  out too. To keep content out of every report, use [protected views](#protecting-views),
+  [secure rectangles](#secure-rectangles) or [blackout](#blackout), which act when the screen is
+  captured.
+- **It does not remove the screenshot.** Turn the screenshot off with
+  `BugseeOptionCaptureScreenshot`, or remove it from a `BugseeExtendedReport` by passing `nil` to
+  `setScreenshot:`.
 
 ## What is hidden automatically
 

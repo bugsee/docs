@@ -9,6 +9,61 @@ Release history for Bugsee iOS SDK 7.x. Looking for the previous major version? 
 [6.x release notes](/sdk/ios/v6/release-notes). See the
 [migration guide](/sdk/ios/migration) when planning your upgrade from 6.x.
 
+## 7.2.0 (December 7 2026)
+
+An app can now leave the video out of a single report. Report handler callbacks are no longer
+called on the main thread: if a callback touches UI, check that it hops to the main queue
+asynchronously.
+
+### iOS SDK
+
+**New features**
+
+- Feat: `videoIncluded` on `BugseeReport` and `BugseeExtendedReport` leaves the captured video out
+  of one report and keeps everything else in it: logs, network events, screenshots and
+  attachments. The uploaded report lists the video as absent, with the reason `excluded_by_app`,
+  or a more specific one such as `not_enabled` or `low_disk_memory` when that is why there is no
+  video. See [Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report).
+- Feat: `uploadWithSummary:description:severity:labels:options:`, `logException:options:completion:`,
+  `logException:reason:options:completion:` and `logError:options:` take an options dictionary.
+  `BugseeReportOptionVideoIncluded` set to `@NO` (Swift `false`) leaves the video out of the
+  report the call creates. `BugseeReportOptionDomain` and `BugseeReportOptionSkipFrames` mean what
+  the `domain` and `skipFrames` parameters of `logException:domain:skipFrames:completion:` mean. A
+  value of the wrong type is ignored and logged. See
+  [Per-call options](/sdk/ios/manual/crash-error-reporting#per-call-options).
+
+**Changes**
+
+- Change: `BugseeReportHandler` callbacks are never called on the main thread. For a report raised
+  by the running app, they run on a background queue of Bugsee's, one callback at a time, and
+  Bugsee waits up to 30 seconds for `completion`. A hang report, raised while the main thread is
+  blocked, now gets the handler's changes too. To touch UI, hop to the main queue asynchronously
+  and call `completion` from there; never wait for the main thread synchronously
+  (`DispatchQueue.main.sync`, `dispatch_sync`). See
+  [Completion and time limits](/sdk/ios/report-handler#completion-and-time-limits).
+- Change: A report holds at most 5 attachments of at most 3 MB each, however they were added: set
+  on a `BugseeExtendedReport`, added with `addAttachment:`, or returned from
+  `bugseeAttachmentsForReport:`. An attachment over 3 MB or past the fifth is dropped, and Bugsee
+  logs a message to the console naming it; an attachment with no data is dropped too.
+  `bugseeAttachmentsForReport:` adds at most 3 of the attachments it returns. See
+  [Attachments](/sdk/ios/report-handler#attachments).
+
+**Fixes**
+
+- Fix: After a launch that ended before the app became active, such as a crash during startup,
+  the next launch holds the main thread for at most about half a second while it starts sending
+  the waiting reports; the rest of the upload goes on in the background. After two such launches
+  in a row, it waits until the reports are sent, up to 8 seconds. The hang detector does not report
+  either wait as a hang. See [Early crashes](/sdk/ios/issue-detection/crashes#early-crashes).
+- Fix: `logUnhandledException`, which an app's own uncaught-exception handler and cross-platform
+  wrappers use to hand Bugsee a crash, stores the crash while a launch waits for the app to become
+  active, and it is reported at the next launch. While crash reporting is off (`crashReport` set to
+  `NO`, or after `stop`), nothing is reported.
+
+### BugseeFeedback module
+
+- No API or behavior changes.
+
 ## 7.1.0 (November 16 2026)
 
 Shake-to-report is now off by default. If your app relies on it, set `shakeToReport`

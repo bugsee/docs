@@ -1,6 +1,6 @@
 ---
 title: "Bug reporting"
-description: "Let users and your code file bug reports with the Bugsee iOS SDK 7.x — shake and screenshot triggers, the report dialog, silent upload, and programmatic report creation."
+description: "Let users and your code file bug reports with the Bugsee iOS SDK 7.x — shake and screenshot triggers, the report dialog, silent upload with per-call options, and programmatic report creation."
 sidebar_position: 1
 slug: "/sdk/ios/manual/bug-reporting"
 ---
@@ -156,6 +156,13 @@ into issues the way crashes are.
               description:@"Some description"
                  severity:BugseeSeverityMedium
                    labels:@[@"from-code"]];
+
+// ...and per-call options: this report without its video
+[Bugsee uploadWithSummary:@"Upload from code"
+              description:@"Some description"
+                 severity:BugseeSeverityMedium
+                   labels:@[@"from-code"]
+                  options:@{BugseeReportOptionVideoIncluded: @NO}];
 ```
 
   </TabItem>
@@ -174,10 +181,25 @@ Bugsee.upload(summary: "Upload from code",
               description: "Some description",
               severity: BugseeSeverityMedium,
               labels: ["from-code"])
+
+// ...and per-call options: this report without its video
+Bugsee.upload(summary: "Upload from code",
+              description: "Some description",
+              severity: BugseeSeverityMedium,
+              labels: ["from-code"],
+              options: [BugseeReportOptionVideoIncluded: false])
 ```
 
   </TabItem>
 </Tabs>
+
+`uploadWithSummary:description:severity:labels:options:` (Swift
+`upload(summary:description:severity:labels:options:)`) reads one key of its options dictionary,
+`BugseeReportOptionVideoIncluded`. Set to `@NO` (Swift `false`), it leaves the video out of the
+report and keeps everything else; only a boolean counts. A value of the wrong type is ignored, and
+Bugsee logs a message to the console. The option is the report's initial value, so a
+[report handler](/sdk/ios/report-handler) still sees it and can change it. See
+[Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report).
 
 A call made while the SDK is `Launching` is filed. If recording has not started yet, the report
 goes out without video and logs. A call made while the SDK is stopped is ignored, and Bugsee logs
@@ -288,14 +310,18 @@ Bugsee.createReport { report in
 | `attachments` | `attachments` | |
 | `setAttachment:` | `setAttachment(_:)` | Adds an attachment |
 | `clearAllAttachments` | `clearAllAttachments()` | |
+| `videoIncluded` | `videoIncluded` | `YES` by default. `NO` uploads the report without its video and keeps everything else. Read when the report is uploaded; a change after `uploadReport:` has no effect. See [Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report) |
 | `exportVideoToPath:withCompletion:` | `exportVideo(path:completion:)` | See the note below |
 
-Attachments set on a `BugseeExtendedReport` have a budget of their own of three attachments of at
-most 3 MB each, separate from the one the delegate and `BugseeReport` share.
+A report holds at most 5 attachments of at most 3 MB each. When you upload it, yours are added
+first; any past the fifth or over 3 MB are dropped, and Bugsee logs a message to the console naming
+each. A report handler or the delegate can then add only into the slots left. See
+[Attachments](/sdk/ios/report-handler#attachments).
 
 :::caution[`exportVideo` writes no file in 7.0]
 In 7.0 `exportVideoToPath:withCompletion:` calls its completion without exporting anything: no
-video file is created at the path. The video is still part of the uploaded report.
+video file is created at the path. The video is still part of the uploaded report, unless you set
+`videoIncluded` to `NO`.
 :::
 
 ## Related pages

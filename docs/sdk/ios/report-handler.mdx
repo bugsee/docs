@@ -10,8 +10,9 @@ import TabItem from '@theme/TabItem';
 
 A report handler sees every report before it is sent — bug reports from the dialog or from code,
 handled errors and exceptions, crashes recovered on the next launch — and can change it: summary,
-description, email, severity, labels, attributes and attachments. Use it to add context the SDK
-cannot know (an account id, a feature flag), to scrub text users typed, or to attach a file.
+description, email, severity, labels, attributes, attachments, and whether the video is included.
+Use it to add context the SDK cannot know (an account id, a feature flag), to scrub text users
+typed, or to attach a file.
 
 ## Set it before launch
 
@@ -52,13 +53,13 @@ cannot know (an account id, a feature flag), to scrub text users typed, or to at
 
 ```swift
 final class MyReportHandler: NSObject, BugseeReportHandler {
-    func onBeforeReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
+    nonisolated func onBeforeReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
         // AccountService stands for your own code
         let plan = await AccountService.shared.plan()
         report.setAttribute("plan", value: plan)
     }
 
-    func onAfterReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
+    nonisolated func onAfterReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
         if !report.labels.contains("beta") {
             report.labels = report.labels + ["beta"]
         }
@@ -79,8 +80,14 @@ Bugsee.launch(token: "<your_app_token>")
 - Both methods are optional. Implement only the one you need.
 - In Swift, a method can be `async`, as above, or take a `completion` block, as in Objective-C
   (`onBeforeReportCreated(_:isTerminating:completion:)`). An `async` method is done when it
-  returns: Swift calls `completion` for you. It runs off the main thread, so read main-actor state
-  with `await MainActor.run { … }`.
+  returns: Swift calls `completion` for you.
+- The callbacks are never called on the main thread. In an `async` method, read main-actor state
+  with `await MainActor.run { … }`; for the `completion` form, see
+  [Completion and time limits](#completion-and-time-limits).
+- In Swift, mark the callbacks `nonisolated`, as above. New Xcode projects set Default Actor
+  Isolation to MainActor, which makes the handler's methods main-actor code without a warning.
+  Bugsee calls them off the main thread, where Swift 6 stops such a method with a runtime check,
+  and an `async` one would run on the main actor, so it waits whenever the main thread is busy.
 
 ## The two callbacks
 
@@ -118,13 +125,52 @@ runs before yours, so yours has the last word.
 You may call it from any thread, so a callback can finish its work on a queue of its own. A Swift
 `async` method calls it when it returns, so do not leave work in a `Task` that outlives it.
 
+The callbacks are never called on the main thread. For UI work, or anything else that must run
+there, hop to the main queue asynchronously and call `completion` from there:
+
+<Tabs groupId="lang-ios">
+  <TabItem value="objective-c" label="Objective-C">
+
+```objectivec
+- (void)onBeforeReportCreated:(BugseeReport *)report
+                isTerminating:(BOOL)isTerminating
+                   completion:(BugseeEmptyBlock)completion {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        // AppState stands for your own main-thread state
+        [report setAttribute:@"screen" withValue:[AppState shared].currentScreen];
+        completion();
+    });
+}
+```
+
+  </TabItem>
+  <TabItem value="swift" label="Swift">
+
+```swift
+nonisolated func onBeforeReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
+    // AppState stands for your own main-actor state
+    let screen = await MainActor.run { AppState.shared.currentScreen }
+    report.setAttribute("screen", value: screen)
+}
+```
+
+  </TabItem>
+</Tabs>
+
+Do not wait for the main thread synchronously (`DispatchQueue.main.sync`, `dispatch_sync`). That
+holds the callbacks of every report for as long as the main thread is busy, the whole of a hang
+included.
+
 | Report | Thread | How long Bugsee waits |
 | --- | --- | --- |
-| Raised by the running app (dialog, `logError:`, `logException`, `upload…`) | Main thread | Up to 30 seconds for `completion`, per callback. Past that the report goes on without the handler, and later changes are ignored. A callback the main thread could not start within that time (a hang) is skipped, not called late; so is one still waiting when Bugsee is stopped. |
+| Raised by the running app (dialog, `logError:`, `logException`, `upload…`, `uploadReport:`, and the issues Bugsee detects while the app runs, such as hangs) | A background queue of Bugsee's, one callback at a time | Up to 30 seconds for `completion`, per callback. Past that the report goes on without the handler, and later changes are ignored. A callback that blocks before returning holds the callbacks of every other report behind it. A callback that could not start within its wait is skipped, not called late; so is one still waiting to start when Bugsee is stopped. |
 | Recovered on the next launch (a crash, an abnormal exit) | Off the main thread | About 3 seconds for the method to return. `completion` is not waited for: a change made after the method returns is included only if `completion` arrives before the report is bundled. |
 
+A hang report is raised while the main thread is blocked, and goes through the handler like any
+other report. A callback that waits for the main thread there waits out its 30 seconds.
+
 All callbacks for one report, a cross-platform wrapper's included, share a budget of 60 seconds.
-Do not assume you are on the main thread, and do not take your time.
+Do not take your time: do slow work on a queue of your own and call `completion` from there.
 
 A Swift `async` method returns to Bugsee at once and does its work afterwards. For a report
 recovered on the next launch, its changes are therefore included only if it finishes before the
@@ -174,6 +220,7 @@ handle are ignored, not half-applied.
 | `reportDescription` | `reportDescription` | For a dialog report, what the user typed |
 | `email` | `email` | The reporter's email, when one is known |
 | `severity` | `severity` | Reads `0` while the report has none. A value outside `BugseeSeverityLow`…`BugseeSeverityBlocker` (1–5) is ignored and noted in Bugsee's internal log, and the current severity is kept |
+| `videoIncluded` | `videoIncluded` | `YES` by default. `NO` leaves the video out of this report and keeps everything else. See [Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report) |
 | `attributes` | `attributes` | A snapshot; change attributes through the methods below |
 | `getAttribute:` | `getAttribute(_:)` | |
 | `setAttribute:withValue:` | `setAttribute(_:value:)` | A `nil` value removes the attribute |
@@ -192,11 +239,12 @@ Attributes set on the report belong to that report only. To set an attribute on 
 
 ## Attachments
 
-Files attached to a report can be downloaded from the issue in the dashboard. Attachments are
-counted per source: each report handler callback, the delegate call below (its return value plus
-`addAttachment:` during it) and a `BugseeExtendedReport` can each add up to three attachments of at
-most 3 MB each. An attachment with no data, over the size limit, or past the third of its source is
-dropped and noted in Bugsee's internal log, which ships with the report.
+Files attached to a report can be downloaded from the issue in the dashboard. A report holds at
+most 5 attachments of at most 3 MB (3 × 1024 × 1024 bytes) each, however they were added: set on a
+[`BugseeExtendedReport`](/sdk/ios/manual/bug-reporting#build-a-report-in-code), added with
+`addAttachment:`, or returned from the delegate call [below](#attachments-from-bugseedelegate). An
+attachment over 3 MB or past the fifth is dropped, and Bugsee logs a message to the console naming
+it; an attachment with no data is dropped too. `clearAttachments` frees the slots.
 
 From a report handler, add them with `addAttachment:`.
 
@@ -230,7 +278,7 @@ From a report handler, add them with `addAttachment:`.
   <TabItem value="swift" label="Swift">
 
 ```swift
-func onAfterReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
+nonisolated func onAfterReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
     guard !report.attachments.contains(where: { $0.name == "device state" }) else {
         return
     }
@@ -250,9 +298,15 @@ func onAfterReportCreated(_ report: BugseeReport, isTerminating: Bool) async {
 
 `BugseeDelegate` has two more ways to attach files, called once the recording has been exported,
 immediately before the bundle is assembled. The report they receive is the same live
-`BugseeReport`, so they can change the rest of it too. Attachments they return and attachments they
-add with `-[BugseeReport addAttachment:]` during the call share one budget of three attachments of at
-most 3 MB each.
+`BugseeReport`, so they can change the rest of it too. Bugsee adds at most 3 of the attachments the
+delegate returns, within the report's limit of 5. A file past the third it returns, over 3 MB, or
+past the report's fifth is dropped, and Bugsee logs a message to the console naming it. The
+attachments it returns are added after it returns, so they are not in `report.attachments` while
+it runs.
+
+The video has already been exported when the delegate is called, so setting `videoIncluded` to
+`NO` there is best effort. See
+[Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report).
 
 Set the delegate before launch. In Swift, derive the class from `NSObject`.
 
@@ -307,7 +361,7 @@ Bugsee.sharedInstance()?.delegate = delegateHandler
 | Form | Swift | Thread | Notes |
 | --- | --- | --- | --- |
 | `bugseeAttachmentsForReport:` | `bugsee(attachmentsFor:)` | A background queue | Bugsee waits for it to return, so a slow implementation holds up every report queued behind this one |
-| `bugseeAttachmentsForReport:completionHandler:` | `bugsee(attachmentsFor:completionHandler:)` | Main thread | Bugsee waits up to 10 seconds for the decision block, then bundles without your attachments; later changes to the report are ignored. The block accepts `nil`. Not called while Bugsee is racing to get a crash report out at launch, when the main thread is blocked — implement the synchronous form if your attachments must survive that case |
+| `bugseeAttachmentsForReport:completionHandler:` | `bugsee(attachmentsFor:completionHandler:)` | Main thread | Bugsee waits up to 10 seconds for the decision block, then bundles without your attachments; later changes to the report are ignored. The block accepts `nil`. Not called for the reports Bugsee sends at launch after an [early crash](/sdk/ios/issue-detection/crashes#early-crashes) — implement the synchronous form if your attachments must survive that case |
 
 If both forms are implemented, the synchronous one is used. `delegate` is a weak reference: keep the
 object alive yourself.
@@ -317,4 +371,5 @@ object alive yourself.
 - [Bug reporting](/sdk/ios/manual/bug-reporting)
 - [Crash & error reporting](/sdk/ios/manual/crash-error-reporting)
 - [Privacy: report](/sdk/ios/privacy/report)
+- [Privacy: video](/sdk/ios/privacy/video)
 - [User & session data](/sdk/ios/user-session-data)
