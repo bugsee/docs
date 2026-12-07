@@ -136,6 +136,7 @@ The `Report` handed to you exposes:
 |Labels|`getLabels()`, `addLabel(...)`, `addLabels(...)`, `setLabels(...)`, `clearLabels()`|
 |Attributes|`getAttributes()`, `getAttribute(...)`, `setAttribute(...)`, `removeAttribute(...)`, `clearAllAttributes()`|
 |Attachments|`getAttachments()`, `createAndAddAttachment(...)`, `clearAttachments()`|
+|Video|`isVideoIncluded()` / `setVideoIncluded(boolean)` — leave the captured video out of this report (7.7.0)|
 |Screenshots|`getScreenshot(...)`, `setScreenshot(...)`, `setScreenshotAsync(...)`, `enumerateScreenshots(...)`|
 
 Attributes set here apply to this report only; for values that should ride along with every report, see [user & session data](/sdk/android/user-session-data).
@@ -180,7 +181,7 @@ report.createAndAddAttachment("config")
   </TabItem>
 </Tabs>
 
-A single report holds at most **1000** attachments. Past that the SDK logs a warning and skips the attachment — `createAndAddAttachment` still returns an object, but it is not part of the report. Keep attachments small regardless: they travel with the report on the user's connection.
+A single report holds at most **5** attachments, and each attachment may hold at most **3 MB** (3 × 1024 × 1024 bytes). Past either limit the SDK logs a warning and skips the attachment — `createAndAddAttachment` still returns an object, but it is not part of the report. Before 7.7.0 the count limit was 1000 and there was no size limit. Keep attachments small regardless: they travel with the report on the user's connection.
 
 ## Example: scrubbing sensitive text
 

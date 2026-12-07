@@ -118,6 +118,7 @@ There is no severity-only overload. To set severity without pre-filling the text
 static void upload(String summary, String description);
 static void upload(String summary, String description, IssueSeverity severity);
 static void upload(String summary, String description, IssueSeverity severity, List<String> labels);
+static void upload(String summary, String description, IssueSeverity severity, List<String> labels, Map<String, Object> options);   // 7.7.0
 static void upload(Report report);
 static void upload(Report report, Callback1<Boolean> callback);
 ```
@@ -147,6 +148,8 @@ Bugsee.upload("Checkout frozen", "Spinner never stops", IssueSeverity.High, labe
 </Tabs>
 
 :::warning
+The overload with `options` reads one key, `ReportOptions.VideoIncluded` (`"videoIncluded"`): pass `false` to leave the captured video out of this report. See [Leaving the video out of a report](#leaving-the-video-out-of-a-report).
+
 Do not call `upload(...)` from automated error paths. For programmatic exception reporting use [`Bugsee.logException(...)`](/sdk/android/manual/crash-error-reporting#reporting-handled-errors) — this keeps traces grouped and rate-limited correctly.
 :::
 
@@ -174,7 +177,7 @@ When you need to build a report, customize it, and upload it on your own schedul
 static void createReport(ReportCreationListener listener);
 ```
 
-`ReportCreationListener` has a single callback, `onCreated(Report report)`, invoked on the main thread with the created report — or `null` if creation failed (for example, the SDK is not launched). The report carries a screenshot (when available) and can be used to request a video export.
+`ReportCreationListener` has a single callback, `onCreated(Report report)`, invoked on the main thread with the created report — or `null` if creation failed. Since 7.7.0 `createReport(...)` and `upload(Report)` are refused unless the SDK is launched: the listener receives `null` and the upload is a no-op, instead of producing a report with no capture behind it. The report carries a screenshot (when available) and can be used to request a video export.
 
 The `Report` you receive is mutable. The most commonly used members:
 
@@ -182,7 +185,8 @@ The `Report` you receive is mutable. The most commonly used members:
 - `setSeverity(IssueSeverity)` — one of `VeryLow`, `Medium`, `High`, `Critical`, `Blocker`.
 - `addLabel(String)` / `addLabels(List<String>)` / `setLabels(List<String>)` / `clearLabels()` — dashboard labels.
 - `getAttachments()` returns the current `List<Attachment>`; `createAndAddAttachment(name)` adds a new one (see [Attachments](/sdk/android/report-handler#attachments)).
-- `setScreenshot(Bitmap)` / `setScreenshotAsync(Bitmap, Runnable)` — replace the screenshot. `setScreenshot` encodes and writes the image on the calling thread; `setScreenshotAsync` does it in the background and calls the `Runnable` once the screenshot is stored. See [Replacing the screenshot](#replacing-the-screenshot) for which one to use in `onCreated` and when to upload.
+- `setVideoIncluded(boolean)` / `isVideoIncluded()` — leave the captured video out of this report (7.7.0). See [Leaving the video out of a report](#leaving-the-video-out-of-a-report).
+- `setScreenshot(Bitmap) / `setScreenshotAsync(Bitmap, Runnable)` — replace the screenshot. `setScreenshot` encodes and writes the image on the calling thread; `setScreenshotAsync` does it in the background and calls the `Runnable` once the screenshot is stored. See [Replacing the screenshot](#replacing-the-screenshot) for which one to use in `onCreated` and when to upload.
 
 The same `Report` is what `ReportHandler.onBeforeReportCreated(...)` / `onAfterReportCreated(...)` hands you, so the same mutators apply there.
 
@@ -258,3 +262,23 @@ Bugsee.createReport { report ->
 ## Severity values
 
 `IssueSeverity` values: `VeryLow`, `Medium`, `High`, `Critical`, `Blocker`. See the [configuration reference — Enums](/sdk/android/configuration#enum-reference) for each value's meaning.
+
+## Leaving the video out of a report
+
+Since 7.7.0 a single report can go out without the captured video, for example when the screen showed something the user must not upload. Call `report.setVideoIncluded(false)` before the report is submitted (from `createReport`, or from a [`ReportHandler`](/sdk/android/report-handler)), or pass the option on a call that has no `Report` object:
+
+```java
+// upload without UI
+Map<String, Object> options = new HashMap<>();
+options.put(ReportOptions.VideoIncluded, false);
+Bugsee.upload("Checkout frozen", "Spinner never stops", IssueSeverity.High, null, options);
+
+// handled error
+Bugsee.logException(e, options);
+```
+
+- The last value set before the report is submitted wins; a call after submit is a logged no-op. It applies to every display.
+- Nothing is deleted and capture is not touched. The video is just not exported, and the report's manifest carries an absent `video` entry with the reason `excluded_by_app`, so the dashboard shows why there is no video rather than a gap.
+- It removes this report's video only. It does not redact the captured frames: a later report whose window overlaps them includes them unless it sets the flag too.
+- `logException` reads the key; `logUnhandledException` and crash reports ignore it. A non-boolean value is ignored with a logged warning, so a mistyped value never drops data.
+- When the device is too low on disk or memory to export the video, the entry is likewise absent, with the reason `low_disk_memory`.
