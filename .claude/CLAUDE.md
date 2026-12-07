@@ -52,7 +52,7 @@ All markdown content, organized by section:
   - `sessionSync.js` — iframe session sync with app.bugsee.com, Gravatar, auth UI
   - `tokenReplacer.js` — Replaces `<your_app_token>` in code blocks from cookies
   - `mobileTable.js` — Adds `data-title` attributes for responsive tables
-  - `chatLink.js` — Tawk.to chat toggle handler
+  - `chatLink.js` — footer "Chat" link opens the support chat; `supportChat.js` loads the widget (pinned CDN file + SRI)
   - `aiPageActions.js` — "Copy page" split button: copy raw markdown, view as markdown, open in ChatGPT/Claude
 
 ### Build Pipeline (`scripts/`)
