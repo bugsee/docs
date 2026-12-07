@@ -7,6 +7,65 @@ slug: "/sdk/android/release-notes"
 
 Release history for Bugsee Android SDK 7.x. Looking for the previous major version? See the [6.x release notes](/sdk/android/v6/release-notes). See the [migration guide](/sdk/android/migration) when planning your upgrade from 6.x.
 
+## 7.7.0 (December 7 2026)
+
+A release that adds per-report video exclusion, reports Android 17 Memory Limiter kills, caps report
+attachments, and gives detector-made reports stable exception names. Read **Behavior changes**
+before you upgrade.
+
+**Behavior changes**
+
+- **Detector-made reports have stable exception names.** Reports the SDK builds itself (ANR, hang,
+  exit, anomaly and similar detections) are now named `Bugsee<Kind>Exception`, derived from their
+  domain, instead of a generic name. Issues for these reports **regroup once** after the upgrade:
+  expect new issues next to the old ones for the same problem.
+- **Attachments are limited to 5 per report and 3 MB each.** The count limit was 1000 and there was
+  no size limit. An attachment over either limit is skipped with a warning in the SDK log. See
+  [Attachments](/sdk/android/report-handler#attachments).
+- **`createReport(...)` and `upload(Report)` are refused unless the SDK is launched.** The
+  `createReport` listener receives `null` and `upload(Report)` does nothing, instead of building a
+  report with no capture behind it.
+- **Android 17 Memory Limiter kills are reported by default.** On devices that enforce the limiter,
+  new `AppExit::MemoryLimit` reports appear. Turn them off with `DetectAndReportExitMemoryLimit`.
+  See [Abnormal exits](/sdk/android/issue-detection/exits).
+- **Reports now carry `app.permissions`.** The permissions the app requests were never written
+  before because of a lookup bug. Keys are full permission names, with `.` replaced by `:` on the
+  wire (`android:permission:CAMERA`).
+
+**New**
+
+- **Leave the video out of a single report.** `Report.setVideoIncluded(false)` (and
+  `Report.isVideoIncluded()`), the `ReportOptions.VideoIncluded` key for `Bugsee.logException(Throwable,
+  Map)`, and a new `Bugsee.upload(summary, description, severity, labels, options)` overload. The
+  manifest then carries an absent `video` entry with the reason `excluded_by_app`; a video that
+  could not be exported for lack of disk or memory is absent with `low_disk_memory`. See
+  [Leaving the video out of a report](/sdk/android/manual/bug-reporting#leaving-the-video-out-of-a-report).
+- **`DetectAndReportExitMemoryLimit`** (`com.bugsee.option.detect.exit.memory_limit`, default
+  `true`) reports Android 17 Memory Limiter kills as `AppExit::MemoryLimit`. Exit reasons the SDK
+  does not recognise are now visible under `DetectAndReportExitUnknown`.
+
+**Changes**
+
+- **`Bugsee.logException(Throwable, Map)` is no longer deprecated.** It is the way to pass
+  `ReportOptions`.
+- **`CaptureLogsUseAllSources` is deprecated and has no effect.** Nothing has read it for some time;
+  the SDK always captures the default logcat sources. The key is still accepted.
+- **URL credentials and tokens are redacted from exception messages in `crash.json`.** User info,
+  query strings and fragments in URLs quoted by an exception message no longer reach the report.
+- **A rejected access token is dropped on the launch session request.** Any definitive rejection
+  of the stored token (not only HTTP 401) now triggers one retry without it, instead of re-sending
+  the dead token on every launch.
+- **`setScreenshotAsync` guidance.** Upload from its completion callback, as the
+  [documentation](/sdk/android/manual/bug-reporting#replacing-the-screenshot) now says.
+
+**Fixes**
+
+- **Optional-library detection survives R8.** In a minified app the SDK could conclude that an
+  optional library (for example AndroidX fragments) was absent although the app shipped it, because
+  R8 renamed the probed class. The names are now kept.
+- **First-frame time and several startup-trace and tracker fixes** that affect performance traces
+  only.
+
 ## 7.6.1 (November 26 2026)
 
 A patch release on top of 7.6.0. It fixes a native crash in screen capture.

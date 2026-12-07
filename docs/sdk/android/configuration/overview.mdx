@@ -87,6 +87,7 @@ The full set of detection options is documented on each detector's own page in [
 | `DetectAndReportExitNotResponding` | `com.bugsee.option.detect.exit.not_responding` | boolean | `true` | Report exits caused by the app not responding (ANR). |
 | `DetectAndReportExitNotRespondingAsCrash` | `com.bugsee.option.detect.exit.not_responding.as_crash` | boolean | `false` | Report ANR exits as crashes rather than as exits, so they group with crashes in the dashboard. Requires `DetectAndReportExitNotResponding`. *(7.1.0)* |
 | `DetectAndReportAnrSampling` | `com.bugsee.option.detect.anr.sampling` | boolean | `true` | Sample the main thread's stack during an ANR and attribute the report to the derived culprit frames rather than to a single snapshot taken once the OS confirms the ANR. Only has effect when `DetectAndReportExitNotResponding` is enabled. *(7.2.0)* |
+| `DetectAndReportExitMemoryLimit` | `com.bugsee.option.detect.exit.memory_limit` | boolean | `true` | Report exits where the Android 17 Memory Limiter terminated the app, as `AppExit::MemoryLimit`. When `false` the kill is dropped. Requires `DetectAndReportExit`. *(7.7.0)* |
 | `DetectAndReportExitExcessiveResourceUsage` | `com.bugsee.option.detect.exit.excessive_resource_usage` | boolean | `false` | Report exits caused by excessive resource usage. |
 | `DetectAndReportExitDependencyDied` | `com.bugsee.option.detect.exit.dependency_died` | boolean | `false` | Report exits caused by a dependency process dying. |
 | `DetectAndReportExitUserRequested` | `com.bugsee.option.detect.exit.user_requested` | boolean | `false` | Report exits triggered by the user (e.g. force-stop). |
@@ -126,7 +127,7 @@ Bugsee.launch(this, "<APP_TOKEN>", options);
 | --- | --- | --- | --- | --- |
 | `CaptureLogs` | `com.bugsee.option.capture.logs` | boolean | `true` | Automatically capture Logcat output. |
 | `CaptureLogsLevel` | `com.bugsee.option.capture.logs.level` | `LogLevel` | `Verbose` | Minimum log level to capture; lower-priority entries are dropped. |
-| `CaptureLogsUseAllSources` | `com.bugsee.option.capture.logs.allsources` | boolean | `false` | Query all logcat buffers (system, radio, etc.) instead of just the default sources, which suffice in most cases. |
+| `CaptureLogsUseAllSources` | `com.bugsee.option.capture.logs.allsources` | boolean | `false` | **Deprecated since 7.7.0; has no effect.** The SDK no longer queries additional logcat buffers. |
 | `CaptureScreenshot` | `com.bugsee.option.capture.screenshot` | boolean | `true` | Capture a screenshot when a report is created. |
 | `CaptureScreenshotScale` | `com.bugsee.option.capture.screenshot.scale` | float `[0.05, 1.0]` | `1.0` | Privacy down-then-up scaling applied to screenshots: destroys fine detail (text, icons) while preserving layout. `1.0` disables the transform. Mirrors `CaptureVideoScale`. |
 | `CaptureNetwork` | `com.bugsee.option.capture.network` | boolean | `true` | Monitor and capture network requests and responses. |
