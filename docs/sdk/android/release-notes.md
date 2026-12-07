@@ -42,7 +42,7 @@ before you upgrade.
   [Leaving the video out of a report](/sdk/android/manual/bug-reporting#leaving-the-video-out-of-a-report).
 - **`DetectAndReportExitMemoryLimit`** (`com.bugsee.option.detect.exit.memory_limit`, default
   `true`) reports Android 17 Memory Limiter kills as `AppExit::MemoryLimit`. Exit reasons the SDK
-  does not recognise are now visible under `DetectAndReportExitUnknown`.
+  does not recognize are now visible under `DetectAndReportExitUnknown`.
 
 **Changes**
 
