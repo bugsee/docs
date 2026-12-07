@@ -128,7 +128,7 @@ This event is triggered when one of the applications is updated in organization 
 
 |Object|Field|Type|Description|
 |---|---|---|---|
-|**app**||||
+|**app**|||
 ||key|String|Unique application key (within organization)|
 ||name|String|Application name|
 ||url|String|Web URL for the application|
@@ -139,7 +139,7 @@ This event is triggered when one of the applications is updated in organization 
 ||created_on|String|Date and time when application was created (ISO formatted string)|
 ||updated_on|String|Date and time when application was last updated (ISO formatted string)|
 ||updated_by|Object|Information about the user who updated the application|
-|**changes**||||
+|**changes**|||
 ||&lt;field_name&gt;|Object|Object which contains the information about fields that were changed. Each key-value pair in that object denotes the change, where key (&lt;field_name&gt;) is then name of field value is an object with "from" and "to" fields that contain previous and new values correspondingly|
 
 ### app.deleted
@@ -648,7 +648,7 @@ This event is triggered when user account changes. It has the following payload 
 
 |Object|Field|Type|Description|
 |---|---|---|---|
-|**user**||||
+|**user**|||
 ||name|String|Full user name|
 ||email|String|Email address|
 ||admin|Boolean|Flag that indicates whether user is admin or not|
