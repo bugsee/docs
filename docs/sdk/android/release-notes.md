@@ -52,15 +52,17 @@ before you upgrade.
   the SDK always captures the default logcat sources. The key is still accepted.
 - **URL credentials and tokens are redacted from exception messages in `crash.json`.** User info,
   query strings and fragments in URLs quoted by an exception message no longer reach the report.
-- **Session registration retries without a token** after a rejected token, instead of failing the
-  session.
+- **A rejected access token is dropped on the launch session request.** Any definitive rejection
+  of the stored token (not only HTTP 401) now triggers one retry without it, instead of re-sending
+  the dead token on every launch.
 - **`setScreenshotAsync` guidance.** Upload from its completion callback, as the
   [documentation](/sdk/android/manual/bug-reporting#replacing-the-screenshot) now says.
 
 **Fixes**
 
-- **R8/ProGuard no longer strips the classes the SDK's dependency probes look up.** Minified apps
-  could lose network-library detection.
+- **Optional-library detection survives R8.** In a minified app the SDK could conclude that an
+  optional library (for example AndroidX fragments) was absent although the app shipped it, because
+  R8 renamed the probed class. The names are now kept.
 - **First-frame time and several startup-trace and tracker fixes** that affect performance traces
   only.
 
