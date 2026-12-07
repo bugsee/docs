@@ -73,9 +73,9 @@ Bugsee.launch(this, "<APP_TOKEN>", options);
 
 By default, low-memory kills are reported as crashes. To report a kill while the app was not in the foreground as a non-fatal error instead, set `DetectAndReportExitLowMemoryBackgroundAsError` (`com.bugsee.option.detect.exit.bg_low_memory_as_error`, default `false`, new in 7.3.0). Foreground kills stay crashes.
 
-**Memory limit (7.7.0).** Android 17 adds a per-app Memory Limiter that terminates a process that keeps allocating past its limit. The platform records the kill as `REASON_MEMORY_LIMITER` (API 37.2+) or as `REASON_OTHER` with a `MemoryLimiter:` description (earlier Android 17 builds). The SDK recognises both and reports them as `AppExit::MemoryLimit`, with the platform description and the usual `exit_*` attributes. They follow the same crash-or-error rule as low-memory kills, so `DetectAndReportExitLowMemoryBackgroundAsError` applies. With the flag off the kill is dropped, not re-reported as "other". The kill is reported from the next launch; no heap data is attached.
+**Memory limit (7.7.0).** Android 17 adds a per-app Memory Limiter that terminates a process that keeps allocating past its limit. The platform records the kill as `REASON_MEMORY_LIMITER` (API 37.2+) or as `REASON_OTHER` with a `MemoryLimiter:` description (earlier Android 17 builds). The SDK recognizes both and reports them as `AppExit::MemoryLimit`, with the platform description and the usual `exit_*` attributes. They follow the same crash-or-error rule as low-memory kills, so `DetectAndReportExitLowMemoryBackgroundAsError` applies. With the flag off the kill is dropped, not re-reported as "other". The kill is reported from the next launch; no heap data is attached.
 
-Exits the SDK does not recognise are reported under `DetectAndReportExitUnknown` (off by default), so a new platform reason stays visible once you opt in.
+Exits the SDK does not recognize are reported under `DetectAndReportExitUnknown` (off by default), so a new platform reason stays visible once you opt in.
 
 The reasons map directly onto `ApplicationExitInfo.getReason()` codes — see [the platform reference](https://developer.android.com/reference/android/app/ApplicationExitInfo) for the upstream documentation.
 
