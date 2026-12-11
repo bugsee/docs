@@ -9,6 +9,28 @@ slug: "/sdk/android/gradle-plugin/releases"
 
 ## 4.x (SDK 7.x)
 
+### 4.1.2 (December 2026)
+
+A maintenance release that keeps more credentials out of the build log and updates a dependency. It
+has no DSL changes, and the requirements are unchanged: AGP 8.6.0 or newer and Gradle 8.7 or newer.
+
+- **More `bugsee-cli` output is redacted.** The plugin scrubs the CLI's output before printing it to the
+  Gradle log. It now also redacts these formats, which earlier versions printed as is:
+  - multi-line debug output, where a value sits on the line after its key;
+  - `key = value` pairs with spaces around `=`;
+  - unquoted `password:` and `secret:` values;
+  - JSON values that are not strings (numbers, arrays, objects), and escaped JSON;
+  - percent-encoded presigned URLs;
+  - multi-line signing diagnostics (`StringToSign`, `CanonicalRequest`).
+
+  Error summaries such as `invalid app token: ApplicationNotFoundError` and HTTP statuses stay readable.
+- **Long CLI output lines are no longer dropped.** When the CLI's output is too long and the plugin
+  shortens it, the start of a very long line is now kept instead of the whole line being removed. This
+  keeps the last error message readable.
+- **`org.json` updated to 20260814.** This fixes a
+  [security advisory](https://github.com/advisories/GHSA-ghc9-756g-vrcv) reported against the previous
+  version. The plugin parses and writes JSON the same way as before.
+
 ### 4.1.1
 
 A follow-up release that fixes native crash capture for apps that declare the Bugsee SDK in another
