@@ -218,15 +218,15 @@ const config: Config = {
         {
           title: 'Platforms',
           items: [
-            { label: 'iOS', to: '/sdk/ios/installation/' },
-            { label: 'Android', to: '/sdk/android/installation/' },
-            { label: 'React Native', to: '/sdk/react_native/installation/' },
-            { label: 'Flutter', to: '/sdk/flutter/installation/' },
-            { label: '.NET / MAUI', to: '/sdk/dotnet/installation/' },
-            { label: 'Unity', to: '/sdk/unity/installation/' },
-            { label: 'Cordova', to: '/sdk/cordova/installation/' },
-            { label: 'Kotlin Multiplatform', to: '/sdk/kmp/installation/' },
-            { label: 'JavaScript', href: 'https://bugsee.com/javascript-monitoring' },
+            { label: 'iOS SDK', to: '/sdk/ios/installation/' },
+            { label: 'Android SDK', to: '/sdk/android/installation/' },
+            { label: 'React Native SDK', to: '/sdk/react_native/installation/' },
+            { label: 'Flutter SDK', to: '/sdk/flutter/installation/' },
+            { label: '.NET / MAUI SDK', to: '/sdk/dotnet/installation/' },
+            { label: 'Unity SDK', to: '/sdk/unity/installation/' },
+            { label: 'Cordova SDK', to: '/sdk/cordova/installation/' },
+            { label: 'Kotlin Multiplatform SDK', to: '/sdk/kmp/installation/' },
+            { label: 'JavaScript SDK', to: '/sdk/javascript/installation/' },
           ],
         },
         {
@@ -246,7 +246,6 @@ const config: Config = {
             { label: 'Blog', href: 'https://bugsee.com/blog' },
             { label: 'FAQ', href: 'https://bugsee.com/faq' },
             { label: 'Answers', href: 'https://bugsee.com/answers/' },
-            { label: 'Documentation', to: '/' },
           ],
         },
         {
