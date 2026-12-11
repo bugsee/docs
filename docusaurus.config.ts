@@ -37,7 +37,7 @@ const config: Config = {
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://app.bugsee.com' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' } },
-    { tagName: 'link', attributes: { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap' } },
+    { tagName: 'link', attributes: { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Inter:wght@400;500&display=swap' } },
     { tagName: 'meta', attributes: { name: 'google-site-verification', content: 'pSQYyObzOo2o2ch9t0rRUGMYzIsh7AfP50AK0PRVw5Q' } },
   ],
 
@@ -241,13 +241,19 @@ const config: Config = {
           ],
         },
         {
+          title: 'Resources',
+          items: [
+            { label: 'Blog', href: 'https://bugsee.com/blog' },
+            { label: 'FAQ', href: 'https://bugsee.com/faq' },
+            { label: 'Answers', href: 'https://bugsee.com/answers/' },
+            { label: 'Documentation', to: '/' },
+          ],
+        },
+        {
           title: 'Company',
           items: [
             { label: 'About', href: 'https://bugsee.com/about' },
             { label: 'Pricing', href: 'https://bugsee.com/pricing/' },
-            { label: 'Blog', href: 'https://bugsee.com/blog' },
-            { label: 'FAQ', href: 'https://bugsee.com/faq' },
-            { label: 'Documentation', to: '/' },
             {
               // Toggles the chat widget via chatLink.js; the mailto is the no-JS fallback.
               label: 'Support',

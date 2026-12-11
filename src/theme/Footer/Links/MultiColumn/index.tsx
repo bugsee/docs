@@ -31,13 +31,14 @@ const SOCIAL = [
 function Brand(): React.JSX.Element {
   const logo = useBaseUrl('/img/bugsee_logo.svg');
   return (
-    <div className={clsx('col footer__col', styles.brandCol)}>
+    <div className={clsx('footer__col', styles.brandCol)}>
       <div className={styles.brand}>
         <img src={logo} alt="" height={18} />
         <span>bugsee</span>
       </div>
       <p className={styles.tagline}>
-        Flight recorder for mobile and cross-platform apps.
+        Flight recorder for mobile and{' '}
+        <span className={styles.nowrap}>cross-platform</span> apps.
       </p>
       <div className={styles.social}>
         {SOCIAL.map(({label, href, path}) => (
@@ -77,8 +78,7 @@ function Column({column}: {column: ColumnType}) {
     <div
       className={clsx(
         ThemeClassNames.layout.footer.column,
-        'col footer__col',
-        styles.linkCol,
+        'footer__col',
         column.className,
       )}>
       <div className="footer__title">{column.title}</div>
