@@ -50,7 +50,6 @@
   --bugsee-code-block-bg: #e8ecf0;
   --bugsee-code-block-border: solid 1px rgba(0, 0, 0, 0.1);
   --bugsee-img-border: solid 1px rgba(0, 0, 0, 0.2);
-  --bugsee-footer-bg: #222;
 
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
 }
@@ -76,7 +75,6 @@
   --bugsee-code-block-bg: #1a1c25;
   --bugsee-code-block-border: solid 1px rgba(255, 255, 255, 0.1);
   --bugsee-img-border: solid 1px rgba(255, 255, 255, 0.2);
-  --bugsee-footer-bg: #222;
 
   --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
 }
@@ -777,7 +775,8 @@ svg[class*="iconExternalLink"] {
   --nc-text: #1c1e21;
   --nc-muted: #525860;
   --nc-subtle: #6b7079;
-  --nc-faint: #80868f;
+  /* --nc-faint is darker/lighter than on bugsee.com so small text meets WCAG AA (4.5:1). */
+  --nc-faint: #6b7079;
   --nc-line: #dadde1;
   --nc-accent-text: #38727f;
   font-family: 'Inter', system-ui, sans-serif;
@@ -785,7 +784,6 @@ svg[class*="iconExternalLink"] {
   color: var(--nc-text);
   border-top: 1px solid var(--nc-line);
   padding: 0;
-  user-select: none;
 }
 
 [data-theme='dark'] .footer {
@@ -793,7 +791,7 @@ svg[class*="iconExternalLink"] {
   --nc-text: #dddddd;
   --nc-muted: #b2b6ca;
   --nc-subtle: #9397ab;
-  --nc-faint: #75798c;
+  --nc-faint: #8a8ea1;
   --nc-line: #363b42;
   --nc-accent-text: #b5e6ee;
 }
@@ -887,9 +885,6 @@ svg[class*="iconExternalLink"] {
 @media (min-width: 640px) {
   .footer .container {
     padding: 0 2rem;
-  }
-  .footer__links {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
