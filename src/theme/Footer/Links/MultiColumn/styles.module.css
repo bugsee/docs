@@ -1,0 +1,56 @@
+.brandCol {
+  flex: 1.2 1 0;
+  min-width: 200px;
+}
+
+.linkCol {
+  flex: 1 1 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 0.875rem;
+  font-size: 16px;
+  font-weight: 500;
+  color: #fff;
+}
+
+.brand img {
+  height: 18px;
+  width: auto;
+}
+
+.tagline {
+  max-width: 30ch;
+  margin: 0 0 1.125rem;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #fff;
+  opacity: 0.6;
+}
+
+.social {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.social a {
+  display: inline-flex;
+  color: #fff;
+  opacity: 0.6;
+  transition: color 0.15s, opacity 0.15s;
+}
+
+.social a:hover {
+  color: #60b4c4;
+  opacity: 1;
+}
+
+@media (max-width: 996px) {
+  .brandCol {
+    flex: 0 0 100%;
+    margin-bottom: 1rem;
+  }
+}
