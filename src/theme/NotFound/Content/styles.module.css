@@ -1,0 +1,123 @@
+.section {
+  padding: 3.5rem 1.25rem 0;
+}
+
+.grid {
+  display: grid;
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+
+.text {
+  align-self: center;
+  order: 1;
+  text-align: center;
+}
+
+.art {
+  order: 2;
+  align-self: end;
+  justify-self: center;
+  width: 100%;
+  max-width: 260px;
+}
+
+.art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.eyebrow {
+  margin-bottom: 1rem;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ifm-color-primary);
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(34px, 5vw, 58px);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 46ch;
+  margin: 1.25rem auto 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.actions {
+  margin-top: 2rem;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 15px;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+    max-width: 68rem;
+  }
+  .text {
+    align-self: start;
+    text-align: left;
+    padding-bottom: 3rem;
+  }
+  /* The image is sized to the row height set by the text column, so its top
+     lines up with the text top and its bottom sits on the footer. */
+  .art {
+    align-self: stretch;
+    position: relative;
+    max-width: none;
+    width: 100%;
+  }
+  .art img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    transform: translateX(-50%);
+  }
+  .lead {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .links {
+    justify-content: flex-start;
+  }
+}
+
+/* Tone the bright red down a little so it doesn't glare on the dark background. */
+:global([data-theme='dark']) .art img {
+  filter: brightness(0.8);
+}
+
+/* Match the quieter button on bugsee.com: regular weight, body-sized text. */
+.homeButton {
+  --ifm-button-size-multiplier: 1.1;
+  font-size: 16px;
+  font-weight: 400;
+  border-radius: 0.5rem;
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
+}
