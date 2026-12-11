@@ -37,7 +37,7 @@ const config: Config = {
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://app.bugsee.com' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' } },
-    { tagName: 'link', attributes: { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&display=swap' } },
+    { tagName: 'link', attributes: { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Inter:wght@400;500&display=swap' } },
     { tagName: 'meta', attributes: { name: 'google-site-verification', content: 'pSQYyObzOo2o2ch9t0rRUGMYzIsh7AfP50AK0PRVw5Q' } },
   ],
 
@@ -212,49 +212,57 @@ const config: Config = {
     },
     footer: {
       style: 'dark',
+      // Content mirrors the footer on bugsee.com. Platform and MCP links point
+      // at these docs; everything else points at the marketing site.
       links: [
         {
-          title: 'Products',
+          title: 'Platforms',
           items: [
-            { label: 'Bugsee for iOS', to: '/sdk/ios/installation/' },
-            { label: 'Bugsee for Android', to: '/sdk/android/installation/' },
-            { label: 'Bugsee for Cordova', to: '/sdk/cordova/installation/' },
-            { label: 'Bugsee for React Native', to: '/sdk/react_native/installation/' },
-            { label: 'Bugsee for Xamarin', to: '/sdk/xamarin/installation/' },
-            { label: 'Bugsee for .NET/MAUI', to: '/sdk/dotnet/installation/' },
-            { label: 'Bugsee for Flutter', to: '/sdk/flutter/v9/installation/' },
-            { label: 'Bugsee for Unity', to: '/sdk/unity/v6/installation/' },
+            { label: 'iOS SDK', to: '/sdk/ios/installation/' },
+            { label: 'Android SDK', to: '/sdk/android/installation/' },
+            { label: 'React Native SDK', to: '/sdk/react_native/installation/' },
+            { label: 'Flutter SDK', to: '/sdk/flutter/installation/' },
+            { label: '.NET / MAUI SDK', to: '/sdk/dotnet/installation/' },
+            { label: 'Unity SDK', to: '/sdk/unity/installation/' },
+            { label: 'Cordova SDK', to: '/sdk/cordova/installation/' },
+            { label: 'Kotlin Multiplatform SDK', to: '/sdk/kmp/installation/' },
+            { label: 'JavaScript SDK', to: '/sdk/javascript/installation/' },
           ],
         },
         {
-          title: 'Learn',
+          title: 'Features',
           items: [
-            { label: 'About', href: 'https://bugsee.com/about/' },
-            { label: 'FAQ', href: 'https://bugsee.com/faq/' },
-            { label: 'Documentation', to: '/' },
-            { label: 'Blog', href: 'https://bugsee.com/blog/' },
+            { label: 'Crash reporting', href: 'https://bugsee.com/crash-reporting' },
+            { label: 'Error monitoring', href: 'https://bugsee.com/error-monitoring' },
+            { label: 'Session replay', href: 'https://bugsee.com/session-replay' },
+            { label: 'Network & log tracing', href: 'https://bugsee.com/console-log-tracing' },
+            { label: 'AI insights', href: 'https://bugsee.com/ai-insights' },
+            { label: 'MCP server', to: '/mcp/' },
           ],
         },
         {
-          title: 'Contact',
+          title: 'Resources',
           items: [
-            { label: 'Email', href: 'mailto:support@bugsee.com' },
+            { label: 'Blog', href: 'https://bugsee.com/blog' },
+            { label: 'FAQ', href: 'https://bugsee.com/faq' },
+            { label: 'Answers', href: 'https://bugsee.com/answers/' },
+          ],
+        },
+        {
+          title: 'Company',
+          items: [
+            { label: 'About', href: 'https://bugsee.com/about' },
+            { label: 'Pricing', href: 'https://bugsee.com/pricing/' },
             {
-              label: 'Chat',
-              href: 'https://bugsee.com/',
+              // Toggles the chat widget via chatLink.js; the mailto is the no-JS fallback.
+              label: 'Support',
+              href: 'mailto:support@bugsee.com',
               className: 'bs-toggle-chat',
             },
           ],
         },
-        {
-          title: 'Legal',
-          items: [
-            { label: 'Privacy Policy', href: 'https://bugsee.com/privacy/' },
-            { label: 'Terms of Service', href: 'https://bugsee.com/tos/' },
-          ],
-        },
       ],
-      copyright: `\u00A9 ${new Date().getFullYear()} Bugsee Inc | All rights reserved`,
+      copyright: `<span>\u00A9 ${new Date().getFullYear()} Bugsee Inc.</span><a href="https://bugsee.com/privacy/">Privacy policy</a><a href="https://bugsee.com/tos/">Terms of service</a>`,
     },
     prism: {
       theme: prismThemes.github,
