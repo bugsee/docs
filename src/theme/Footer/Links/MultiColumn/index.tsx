@@ -37,8 +37,7 @@ function Brand(): React.JSX.Element {
         <span>bugsee</span>
       </div>
       <p className={styles.tagline}>
-        Flight recorder for mobile and{' '}
-        <span className={styles.nowrap}>cross-platform</span> apps.
+        Flight recorder for all your apps
       </p>
       <div className={styles.social}>
         {SOCIAL.map(({label, href, path}) => (
