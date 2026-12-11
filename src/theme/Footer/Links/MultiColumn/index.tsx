@@ -34,7 +34,7 @@ function Brand(): React.JSX.Element {
     <div className={clsx('footer__col', styles.brandCol)}>
       <div className={styles.brand}>
         <img src={logo} alt="" height={18} />
-        <span>bugsee</span>
+        <span>Bugsee</span>
       </div>
       <p className={styles.tagline}>
         Flight recorder for all your apps
