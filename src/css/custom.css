@@ -784,6 +784,46 @@ svg[class*="iconExternalLink"] {
   color: #60B4C4;
 }
 
+/* Column titles and the bottom bar follow the bugsee.com footer. */
+.footer__title {
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+
+.footer__bottom {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.footer__copyright {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  font-size: 13px;
+  text-align: left;
+}
+
+.footer__copyright > span {
+  margin-right: auto;
+  opacity: 0.6;
+}
+
+.footer__copyright a {
+  color: #fff;
+  opacity: 0.75;
+}
+
+.footer__copyright a:hover {
+  color: #60B4C4;
+  opacity: 1;
+  text-decoration: none;
+}
+
 
 /* ===== Footnotes ===== */
 .footnote {
