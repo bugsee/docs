@@ -40,7 +40,7 @@
   color: var(--nc-accent-text);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 996px) {
   .brandCol {
     grid-column: auto;
   }

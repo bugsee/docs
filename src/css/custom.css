@@ -893,7 +893,9 @@ svg[class*="iconExternalLink"] {
   }
 }
 
-@media (min-width: 768px) {
+/* The five-column grid needs ~900px of room, so it starts at the docs' 996px
+   layout breakpoint; below that the brand block gets its own row. */
+@media (min-width: 996px) {
   .footer__links {
     grid-template-columns: minmax(200px, 1.2fr) repeat(4, minmax(120px, 1fr));
   }
