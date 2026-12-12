@@ -329,6 +329,12 @@
         "libmono",
         "dsymutil",
         "readelf",
-        "nonisolated"
+        "nonisolated",
+        "AARRGGBB",
+        "dynamicanimation",
+        "kfun",
+        "klibs",
+        "stdlib",
+        "subpackages"
     ]
 }

@@ -1567,6 +1567,7 @@ const sidebars: SidebarsConfig = {
         { type: "doc", id: "sdk/kmp/manual", label: "Manual invocation" },
         { type: "doc", id: "sdk/kmp/custom", label: "Custom data" },
         { type: "doc", id: "sdk/kmp/logs", label: "Console logs" },
+        { type: "doc", id: "sdk/kmp/view-hierarchy", label: "View hierarchy" },
         {
           type: "category",
           label: "Privacy",
@@ -1584,6 +1585,7 @@ const sidebars: SidebarsConfig = {
         { type: "doc", id: "sdk/kmp/lifecycle", label: "Lifecycle events" },
         { type: "doc", id: "sdk/kmp/debug-symbols", label: "Debug symbols" },
         { type: "doc", id: "sdk/kmp/release-notes", label: "Release notes" },
+        { type: "doc", id: "sdk/kmp/migration", label: "Migration from 0.1.x" },
       ],
     },
     {

@@ -1,6 +1,6 @@
 ---
 title: "Debug symbols (Beta)"
-description: "How to upload debug symbols for Bugsee KMP apps: ProGuard/R8 mapping and NDK symbols on Android, dSYMs on iOS."
+description: "How to upload debug symbols for Bugsee KMP apps: the ProGuard/R8 mapping and NDK symbols with the Bugsee Gradle plugin on Android, dSYMs with BugseeAgent on iOS."
 sidebar_position: 10
 slug: "/sdk/kmp/debug-symbols"
 ---
@@ -9,74 +9,47 @@ slug: "/sdk/kmp/debug-symbols"
 This page documents the **beta** release of the Bugsee KMP SDK. Tooling and workflows may change before the stable release.
 :::
 
-Bugsee needs platform-specific debug symbols to turn mangled or obfuscated stack traces in crash reports into readable function names, file paths, and line numbers. The Bugsee KMP SDK wraps the native Android and iOS SDKs, so debug symbol upload follows the workflow of the underlying native SDK on each platform — there is no KMP-specific upload tool.
+Bugsee needs platform-specific debug symbols to turn obfuscated or unsymbolicated stack traces in crash reports into readable function names, file paths and line numbers. The Bugsee KMP SDK wraps the native Android and iOS SDKs, so debug symbols are uploaded with the tools of the native SDKs: there is no KMP-specific upload tool.
 
 ## Android
 
-Follow the Android symbolication instructions: [Android / Crash reports](/sdk/android/issue-detection/crashes/).
-
-In short:
-
-- Add the Bugsee Gradle plugin (`com.bugsee.android.gradle`) to your Android app module. When present, it uploads the ProGuard/R8 `mapping.txt` automatically at build time.
-- Configure the plugin with the same `appToken` you pass to `Bugsee.launch(...)` on Android.
-- If your app ships native `.so` libraries, enable NDK symbol collection (`ndk(true)`) in the plugin configuration and set `debugSymbolLevel` to `SYMBOL_TABLE` or `FULL` for the relevant build types.
-
-:::note[Match the plugin line to the wrapped native Android SDK]
-The Bugsee KMP SDK wraps a specific native Android SDK release — see the [KMP release notes](/sdk/kmp/release-notes/) for which one, then pick the Gradle plugin line paired with it in [Gradle plugin — Requirements & compatibility](/sdk/android/gradle-plugin/requirements/).
-
-The NDK configuration syntax differs between plugin lines. Plugin **4.x** takes a nested block:
+The Bugsee Gradle plugin (`com.bugsee.android.gradle`, 4.0.7 or newer), which the Android SDK 7 requires in your Android application module (see [Installation](/sdk/kmp/installation/#android)), uploads the ProGuard/R8 `mapping.txt` at build time, by default for release variants. To upload it for other build types too, set `buildInfo { allBuildTypes.set(true) }` in the `bugsee` block.
 
 ```kotlin
-ndk {
-    enabled.set(true)
-}
-```
-
-Earlier plugin lines take the boolean form `ndk(true)` used in the example below. Using the nested block on a plugin line that expects the boolean fails to compile with `Type mismatch: inferred type is () -> Unit but Boolean was expected`.
-:::
-
-In a typical KMP/Compose Multiplatform project, the plugin is wired into `composeApp/build.gradle.kts` via the version catalog:
-
-```kotlin
-// gradle/libs.versions.toml
-//
-// [versions]
-// bugseeGradle = "x.y.z"   // plugin line paired with the native SDK this KMP release wraps
-//
-// [plugins]
-// bugsee-gradle-plugin = { id = "com.bugsee.android.gradle", version.ref = "bugseeGradle" }
-
-
-// composeApp/build.gradle.kts
+// androidApp/build.gradle.kts
 plugins {
-    alias(libs.plugins.androidApplication)
-    alias(libs.plugins.kotlinMultiplatform)
-    // ...other plugins...
-
-    // Activate the Bugsee Gradle plugin
-    alias(libs.plugins.bugsee.gradle.plugin)
+    id("com.android.application")
+    id("com.bugsee.android.gradle") version "<plugin-version>"
 }
 
-android {
-    // ...your existing android configuration...
-
-    bugsee {
-        appToken("<your_app_token>")
-        ndk(true)   // upload NDK debug symbols
+bugsee {
+    appToken("<your_app_token>")
+    ndk {
+        enabled.set(true)   // adds bugsee-android-ndk and uploads NDK debug symbols
     }
 }
 ```
 
-Replace `<your_app_token>` with the same token you pass to `Bugsee.launch(...)` on Android.
+- Use the same app token you pass to `Bugsee.launch` on Android.
+- If your app ships native `.so` libraries, enable the `ndk` block. It adds the `bugsee-android-ndk` module, as a version range, and uploads NDK debug symbols. To keep the module on the version of the Android SDK the library uses, also declare `com.bugsee:bugsee-android-ndk:7.7.0` in your app's dependencies.
+
+See [Android / Crash reports](/sdk/android/issue-detection/crashes/) and [Gradle plugin configuration](/sdk/android/gradle-plugin/configuration/) for the plugin options.
 
 ## iOS
 
-Follow the iOS symbolication instructions: [iOS / Crash symbolication](/sdk/ios/symbolication/).
+Apply the iOS instructions, [iOS / Crash symbolication](/sdk/ios/symbolication/), to the Xcode project of your iOS app (typically `iosApp`, which embeds the Kotlin framework). The upload script goes into a post-action of the app's scheme, not into the Gradle or Kotlin build.
 
-Apply these instructions to the **iosApp** Xcode project — the standalone Xcode project (typically generated by the Compose Multiplatform / KMP project wizard alongside `composeApp`) that hosts your iOS app and embeds the Kotlin/Native shared framework. The post-action script is added to the *iosApp* scheme, not to anything in the Gradle/Kotlin layer.
+- Add a **Run Script** to the **Post-actions** of the scheme's **Build** action that runs the `BugseeAgent` helper with your app token. It uploads the dSYMs of the build.
+- The library brings the iOS SDK as a Swift package, so use the script of the **SPM** tab, which finds `BugseeAgent` in the package checkout:
 
-In short:
+```sh
+SCRIPT_SRC="${BUILD_DIR%/Build/*}/SourcePackages/checkouts/spm/Tools/BugseeAgent"
+if [ ! -f "${SCRIPT_SRC}" ]; then
+    echo "Error: BugseeAgent script not found at ${SCRIPT_SRC}"
+    exit 1
+fi
+python3 "${SCRIPT_SRC}" <your_app_token> >> /tmp/BugseeAgent.txt
+```
 
-- Add a `Run Script` build phase to the **Post-actions** stage of your iOS app's scheme that invokes the `BugseeAgent` helper. It finds and uploads dSYMs for your app binary as well as for the Kotlin/Native shared framework.
-- Pass the same `appToken` you use to initialize Bugsee on iOS to the script.
-- Make sure `DEBUG_INFORMATION_FORMAT` is set to `dwarf-with-dsym` for the build configurations you want to symbolicate. When integrating via the Kotlin CocoaPods plugin, apply this setting in your Podfile `post_install` hook so that all Pod targets — including the Bugsee pod — generate dSYMs.
+- Use the same app token you pass to `Bugsee.launch` on iOS.
+- Set `DEBUG_INFORMATION_FORMAT` to `dwarf-with-dsym` for the build configurations you want to symbolicate.
