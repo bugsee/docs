@@ -19,7 +19,7 @@ Bugsee.appearance.reportSummaryPlaceholder = "Describe the issue..."
 - Reading a property returns `null` until it is set, on both platforms, and the native SDK's value after that. On iOS a color counts as set once it is set through `Bugsee.appearance`: one your app sets only on the SDK's `BugseeTheme` reads `null` here.
 - Setting `null` goes back to the native SDK's default. On iOS many defaults follow light and dark mode, which an ARGB `Int` cannot.
 - The feedback properties take effect only in apps that use [`bugsee-kotlin-multiplatform-feedback`](/sdk/kmp/feedback/).
-- Some properties are declared by a native SDK but not applied by its current UI. The tables say so.
+- Some properties are declared by a native SDK but may have no effect: the tables name the native SDK version found not to apply them.
 
 ## Common properties
 
@@ -51,12 +51,12 @@ These properties apply on both platforms.
 |feedbackEmailContinueNotActiveColor|Continue button background on the feedback e-mail screen while the e-mail is not valid|
 |feedbackEmailContinueActiveColor|Continue button background on the feedback e-mail screen once the e-mail is valid|
 |feedbackEmailSkipTextColor|Skip button text color on the feedback e-mail screen|
-|feedbackIncomingBubbleColor|Background color of incoming message bubbles. Not applied by the iOS SDK 7.0 feedback screens.|
-|feedbackOutgoingBubbleColor|Background color of outgoing message bubbles. Not applied by the iOS SDK 7.0 feedback screens.|
-|feedbackIncomingTextColor|Text color of incoming messages. Not applied by the iOS SDK 7.0 feedback screens.|
-|feedbackOutgoingTextColor|Text color of outgoing messages. Not applied by the iOS SDK 7.0 feedback screens.|
-|feedbackTitleTextColor|Title text color of the feedback screen. Not applied by the iOS SDK 7.0 feedback screens.|
-|feedbackInputTextColor|Text color of the message input. Not applied by the iOS SDK 7.0 feedback screens.|
+|feedbackIncomingBubbleColor|Background color of incoming message bubbles. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
+|feedbackOutgoingBubbleColor|Background color of outgoing message bubbles. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
+|feedbackIncomingTextColor|Text color of incoming messages. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
+|feedbackOutgoingTextColor|Text color of outgoing messages. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
+|feedbackTitleTextColor|Title text color of the feedback screen. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
+|feedbackInputTextColor|Text color of the message input. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
 
 ## Android-only properties
 
@@ -69,7 +69,7 @@ These properties apply on both platforms.
 |reportEditTextBackgroundColor|Background color of the report input fields|
 |reportHintColor|Hint text color of the report input fields|
 |reportSeverityLabelActiveColor|Color of the selected severity label|
-|reportActionBarButtonBackgroundClickedColor|Background of a pressed action bar button. Not applied by Android SDK 7.5.|
+|reportActionBarButtonBackgroundClickedColor|Background of a pressed action bar button. May have no effect: Android SDK 7.5 did not apply it.|
 
 ### Feedback
 
@@ -81,12 +81,12 @@ These properties apply on both platforms.
 |feedbackBottomDelimiterColor|Color of the line above the message input|
 |feedbackVersionChangedBackgroundColor|Background color of the "app version changed" notice in the feedback thread|
 |feedbackVersionChangedTextColor|Text color of the "app version changed" notice in the feedback thread|
-|feedbackActionBarButtonBackgroundClickedColor|Background of a pressed action bar button. Not applied by Android SDK 7.5.|
-|feedbackEmailSkipBackgroundClickedColor|Background of the pressed Skip button on the feedback e-mail screen. Not applied by Android SDK 7.5.|
-|feedbackEmailContinueClickedColor|Background of the pressed Continue button on the feedback e-mail screen. Not applied by Android SDK 7.5.|
-|feedbackLoadingBarBackgroundColor|Background color of the feedback loading bar. Not applied by Android SDK 7.5.|
-|feedbackLoadingTextColor|Text color of the feedback loading bar. Not applied by Android SDK 7.5.|
-|feedbackErrorTextColor|Text color of feedback errors. Not applied by Android SDK 7.5.|
+|feedbackActionBarButtonBackgroundClickedColor|Background of a pressed action bar button. May have no effect: Android SDK 7.5 did not apply it.|
+|feedbackEmailSkipBackgroundClickedColor|Background of the pressed Skip button on the feedback e-mail screen. May have no effect: Android SDK 7.5 did not apply it.|
+|feedbackEmailContinueClickedColor|Background of the pressed Continue button on the feedback e-mail screen. May have no effect: Android SDK 7.5 did not apply it.|
+|feedbackLoadingBarBackgroundColor|Background color of the feedback loading bar. May have no effect: Android SDK 7.5 did not apply it.|
+|feedbackLoadingTextColor|Text color of the feedback loading bar. May have no effect: Android SDK 7.5 did not apply it.|
+|feedbackErrorTextColor|Text color of feedback errors. May have no effect: Android SDK 7.5 did not apply it.|
 
 ### Notification
 
@@ -111,10 +111,10 @@ These properties apply on both platforms.
 
 |Property|Description|
 |---|---|
-|feedbackBarsColor|Navigation bar and bottom bar color of the feedback screen. Not applied by the iOS SDK 7.0 feedback screens.|
-|feedbackInputBackgroundColor|Background color of the message input. Not applied by the iOS SDK 7.0 feedback screens.|
-|feedbackCloseButtonColor|Close button color of the feedback screen. Not applied by the iOS SDK 7.0 feedback screens.|
-|feedbackNavigationBarColor|Navigation bar color of the feedback screen. Not applied by the iOS SDK 7.0 feedback screens.|
+|feedbackBarsColor|Navigation bar and bottom bar color of the feedback screen. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
+|feedbackInputBackgroundColor|Background color of the message input. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
+|feedbackCloseButtonColor|Close button color of the feedback screen. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
+|feedbackNavigationBarColor|Navigation bar color of the feedback screen. May have no effect: the feedback screens of iOS SDK 7.0 did not apply it.|
 
 ### Theme colors (read-only)
 

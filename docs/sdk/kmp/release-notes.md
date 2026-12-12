@@ -9,7 +9,7 @@ slug: "/sdk/kmp/release-notes"
 Bugsee KMP SDK is currently in beta. APIs and options may change before the stable release.
 :::
 
-## 0.2.0 (December 11, 2026)
+## 0.2.0 (December 12, 2026)
 - Feat: Moved to the native SDKs 7.x: Android [7.7.0](/sdk/android/release-notes/#770-december-7-2026), iOS [7.2.0](/sdk/ios/release-notes/#720-december-7-2026). See the [migration guide](/sdk/kmp/migration/).
 - Feat: The iOS SDK comes through Swift Package Manager (Kotlin SwiftPM import); CocoaPods is no longer supported. Requires Kotlin 2.4, iOS 15 and Android `compileSdk` 35.
 - Feat: `BugseeLaunchOptions` is generated from the native SDK option lists and follows the SDK 7 names; the options have keys in `BugseeOptions`. `BugseeLaunchOptionsAndroid` and `BugseeLaunchOptionsIos` are removed.
