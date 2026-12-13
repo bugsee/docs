@@ -34,6 +34,9 @@ const config: Config = {
   },
 
   headTags: [
+    // Release identity for the Bugsee SDK (see src/clientModules/bugseeSdk.js): the commit being built
+    // in CI, 'local' otherwise. Without it every report would show version 0.0.0.
+    { tagName: 'meta', attributes: { name: 'bugsee:app-version', content: process.env.GITHUB_SHA?.slice(0, 7) ?? 'local' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://app.bugsee.com' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' } },
@@ -48,6 +51,7 @@ const config: Config = {
     './src/clientModules/supportChat.js',
     './src/clientModules/chatLink.js',
     './src/clientModules/aiPageActions.js',
+    './src/clientModules/bugseeSdk.js',
   ],
 
   themes: [

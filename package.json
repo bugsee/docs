@@ -21,6 +21,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@bugsee/bugsee": "^0.1.0-beta.10",
     "@docusaurus/core": "3.10.2",
     "@docusaurus/faster": "^3.10.2",
     "@docusaurus/plugin-client-redirects": "3.10.2",
