@@ -92,7 +92,7 @@ export function yamlScalar(v) {
 export function transformSkill(sourceText, entry, mirrored, cfg) {
   const { fm, body } = parseSkill(sourceText);
   for (const k of KEEP_FROM_SOURCE) if (!field(fm, k)) throw new Error(`${entry.plugin}: frontmatter is missing "${k}"`);
-  if (field(fm, 'name') !== entry.plugin) throw new Error(`${entry.plugin}: frontmatter name is "${fm.name}"`);
+  if (field(fm, 'name') !== entry.plugin) throw new Error(`${entry.plugin}: frontmatter name is "${field(fm, 'name')}"`);
 
   // The first body line is the plugin's navigation breadcrumb; it points at files that only
   // exist inside the plugin repo.
