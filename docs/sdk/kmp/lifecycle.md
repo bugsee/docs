@@ -100,7 +100,6 @@ Bugsee.relaunch(options) { relaunched ->
 - A relaunch made while another one is in progress joins it: its callback gets that relaunch's result, and its options are ignored.
 - On iOS the callbacks run on the main thread. On Android the callbacks of `stop` and `relaunch` run on another thread when the call completes, and that of `launch` on the calling thread's Looper.
 - A callback can run before the call returns, for example when the call is refused, or on Android when `stop` finds Bugsee already stopped.
-- Do not block the main thread waiting for a callback, and do not block in one.
 
 ## Data cleanup
 

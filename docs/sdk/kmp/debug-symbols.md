@@ -40,6 +40,7 @@ See [Android / Crash reports](/sdk/android/issue-detection/crashes/) and [Gradle
 Apply the iOS instructions, [iOS / Crash symbolication](/sdk/ios/symbolication/), to the Xcode project of your iOS app (typically `iosApp`, which embeds the Kotlin framework). The upload script goes into a post-action of the app's scheme, not into the Gradle or Kotlin build.
 
 - Add a **Run Script** to the **Post-actions** of the scheme's **Build** action that runs the `BugseeAgent` helper with your app token. It uploads the dSYMs of the build.
+- Set the script's **Provide build settings from** to your app target. Without it the script gets no build settings (such as `BUILD_DIR`) and cannot find `BugseeAgent`.
 - The library brings the iOS SDK as a Swift package, so use the script of the **SPM** tab, which finds `BugseeAgent` in the package checkout:
 
 ```sh
