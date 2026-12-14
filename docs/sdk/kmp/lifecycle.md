@@ -83,7 +83,7 @@ Bugsee.relaunch(BugseeLaunchOptions().apply {
 
 `stop`, `launch` and `relaunch` are asynchronous. `isLaunched()` is `false` while Bugsee is stopped, launching or stopping. The options of a relaunch replace the current ones; they are not merged: an option you don't set takes its default, not the value the running session has.
 
-To act when they are done, use the overloads with a callback:
+To act when they are done, use the overloads with a callback. Like the launch itself, call them from your shared module (see [Installation](/sdk/kmp/installation/#shared-launch-function)): a separate Android app module cannot call `Bugsee` itself.
 
 ```kotlin
 Bugsee.stop {
