@@ -62,6 +62,39 @@ test('multi-line frontmatter values are rejected rather than mangled', () => {
   assert.throws(() => parseSkill('---\nname: a\ndescription: >\n  folded\n---\nbody'), /multi-line/);
 });
 
+test('category is read from the plugin metadata block; parent and role are dropped', () => {
+  const nested = `---
+name: bugsee-flutter-sdk
+description: Full Bugsee SDK setup for Flutter. Use when asked to add Bugsee.
+license: MIT
+disable-model-invocation: true
+allowed-tools: Read, Grep, Glob, LS
+metadata:
+  category: sdk-setup
+  parent: bugsee-sdk-setup
+---
+
+# Flutter
+`;
+  const out = transformSkill(nested, entry, mirrored, cfg);
+  const { fm } = parseSkill(out);
+  assert.equal(fm.category, 'sdk-setup');
+  for (const dropped of ['metadata', 'parent', 'role', 'disable-model-invocation', 'allowed-tools']) assert.ok(!(dropped in fm), dropped);
+  assert.ok(!out.includes('  parent:'));
+});
+
+test('a metadata block becomes an object', () => {
+  const { fm } = parseSkill('---\nname: a\nmetadata:\n  role: router\n  category: workflow\nlicense: MIT\n---\nbody');
+  assert.deepEqual(fm.metadata, { role: 'router', category: 'workflow' });
+  assert.equal(fm.license, 'MIT');
+});
+
+test('lists, deeper nesting and stray indented lines are still rejected', () => {
+  assert.throws(() => parseSkill('---\nname: a\nmetadata:\n  - router\n---\nbody'), /multi-line/);
+  assert.throws(() => parseSkill('---\nname: a\nmetadata:\n  deep:\n    role: router\n---\nbody'), /multi-line/);
+  assert.throws(() => parseSkill('---\nname: a\nlicense: MIT\n  stray: line\n---\nbody'), /multi-line/);
+});
+
 test('yamlScalar quotes only when YAML would misread the value', () => {
   assert.equal(yamlScalar('Plain text, with comma.'), 'Plain text, with comma.');
   assert.equal(yamlScalar('has: colon'), '"has: colon"');

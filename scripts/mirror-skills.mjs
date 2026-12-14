@@ -33,25 +33,49 @@ const OUT_ROOT = join(ROOT, 'docs', 'ai', 'agent-skills');
 const MAP_PATH = join(SCRIPTS, 'skills-map.json');
 const PIN_PATH = join(SCRIPTS, 'skills-source.json');
 
-/** Frontmatter keys carried over from the plugin skill. Plugin-only keys (`parent`,
- *  `disable-model-invocation`, `allowed-tools`) are dropped on purpose: the docs copies are
+/** Frontmatter keys carried over from the plugin skill (`category` may sit in its `metadata:` block).
+ *  Plugin-only keys (`parent`, `role`, `disable-model-invocation`, `allowed-tools`) are dropped on purpose: the docs copies are
  *  fetched by hand, and must not pre-approve tools on someone's machine. */
 const KEEP_FROM_SOURCE = ['name', 'description', 'license', 'category'];
 
-/** Parse a SKILL.md into { fm, body }. Only single-line `key: value` frontmatter is supported;
- *  anything else throws, so a new frontmatter shape fails loudly instead of being mangled. */
+/** Parse a SKILL.md into { fm, body }. Supported frontmatter: single-line `key: value` lines, and
+ *  one level of nesting for a key with no value whose `  key: value` lines follow, indented by two
+ *  spaces (the plugin's `metadata:` block: `category`, `parent`, `role`). It becomes an object.
+ *  Anything else (block scalars, lists, deeper nesting) throws, so a new frontmatter shape fails
+ *  loudly instead of being mangled. */
 export function parseSkill(text) {
   const m = text.match(/^---\n([\s\S]*?)\n---\n/);
   if (!m) throw new Error('SKILL.md has no frontmatter');
   const fm = {};
+  let block = null; // the map a `key:` line with no value opened, filled by the indented lines after it
   for (const line of m[1].split('\n')) {
     if (!line.trim()) continue;
-    if (/^\s/.test(line)) throw new Error(`multi-line frontmatter value is not supported: "${line.trim().slice(0, 60)}"`);
+    if (/^\s/.test(line)) {
+      const nested = line.match(/^ {2}([^\s:][^:]*):(?: (.*))?$/);
+      if (!block || !nested || nested[2] === undefined || !nested[2].trim()) {
+        throw new Error(`multi-line frontmatter value is not supported: "${line.trim().slice(0, 60)}"`);
+      }
+      block[nested[1].trim()] = nested[2].trim();
+      continue;
+    }
     const i = line.indexOf(':');
     if (i === -1) throw new Error(`unparseable frontmatter line: "${line.slice(0, 60)}"`);
-    fm[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+    const key = line.slice(0, i).trim();
+    const value = line.slice(i + 1).trim();
+    if (value) {
+      fm[key] = value;
+      block = null;
+    } else {
+      block = fm[key] = {};
+    }
   }
   return { fm, body: text.slice(m[0].length) };
+}
+
+/** A frontmatter field, top-level or inside the `metadata:` block, where the plugin keeps `category`. */
+export function field(fm, key) {
+  const v = fm[key] ?? (typeof fm.metadata === 'object' ? fm.metadata[key] : undefined);
+  return typeof v === 'string' ? v : undefined;
 }
 
 /** YAML-safe scalar: plain when that is unambiguous, otherwise a JSON (= YAML double-quoted) string. */
@@ -67,8 +91,8 @@ export function yamlScalar(v) {
  */
 export function transformSkill(sourceText, entry, mirrored, cfg) {
   const { fm, body } = parseSkill(sourceText);
-  for (const k of KEEP_FROM_SOURCE) if (!fm[k]) throw new Error(`${entry.plugin}: frontmatter is missing "${k}"`);
-  if (fm.name !== entry.plugin) throw new Error(`${entry.plugin}: frontmatter name is "${fm.name}"`);
+  for (const k of KEEP_FROM_SOURCE) if (!field(fm, k)) throw new Error(`${entry.plugin}: frontmatter is missing "${k}"`);
+  if (field(fm, 'name') !== entry.plugin) throw new Error(`${entry.plugin}: frontmatter name is "${fm.name}"`);
 
   // The first body line is the plugin's navigation breadcrumb; it points at files that only
   // exist inside the plugin repo.
@@ -89,13 +113,13 @@ export function transformSkill(sourceText, entry, mirrored, cfg) {
   const lines = [
     '---',
     `title: ${yamlScalar(entry.title)}`,
-    `name: ${yamlScalar(fm.name)}`,
-    `description: ${yamlScalar(fm.description)}`,
+    `name: ${yamlScalar(field(fm, 'name'))}`,
+    `description: ${yamlScalar(field(fm, 'description'))}`,
     `sidebar_label: ${yamlScalar(entry.label)}`,
     `sidebar_position: ${entry.position}`,
     `slug: "/ai/agent-skills/${entry.dest}/SKILL"`,
-    `license: ${yamlScalar(fm.license)}`,
-    `category: ${yamlScalar(fm.category)}`,
+    `license: ${yamlScalar(field(fm, 'license'))}`,
+    `category: ${yamlScalar(field(fm, 'category'))}`,
     `generated_from: bugsee-for-ai/skills/${entry.plugin}/SKILL.md`,
     '---',
     '',
