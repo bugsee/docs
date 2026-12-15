@@ -34,8 +34,9 @@ You set every option below on the launch options you pass to `Bugsee.Launch`. Se
 | --- | --- | --- | --- |
 | Screen video and touches | `CaptureVideo` | on | [Privacy: Video](/sdk/unity/privacy/video) |
 | Report screenshot | `CaptureScreenshot` | on | Separate from the video option. |
-| Unity scene tree (names and component types, no text) | `CaptureViewHierarchy` | on | [View hierarchy](/sdk/unity/view-hierarchy). Secure rectangles can miss a node on a scaled or offset surface: see [Privacy: Video](/sdk/unity/privacy/video). |
-| Unity scene positions: 2D bounds of the tree nodes, and the cameras and 3D boxes of the visible objects | `CaptureSceneGraph` | `All` | Needs `CaptureViewHierarchy`. An AR app sends the device pose and the geometry it renders. Set `NamesOnly` or `None` to send no positions. See [View hierarchy](/sdk/unity/view-hierarchy#how-much-of-the-scene-is-sent). |
+| Unity scene tree (component types, no text, no object names) | `CaptureViewHierarchy` | on | [View hierarchy](/sdk/unity/view-hierarchy). Secure rectangles can miss a node on a scaled or offset surface: see [Privacy: Video](/sdk/unity/privacy/video). |
+| Unity scene positions: 2D bounds of the tree nodes, and the cameras and 3D boxes of the visible objects | `CaptureSceneGraph` | `Scene` | Needs `CaptureViewHierarchy`. An AR app sends the device pose and the geometry it renders. Set `Structure` or `None` to send no positions. See [View hierarchy](/sdk/unity/view-hierarchy#how-much-of-the-scene-is-sent). |
+| GameObject and scene names in the Unity scene tree | `CaptureSceneGraph` | off | Sent only with `SceneWithNames` or `StructureWithNames`. Off by default to keep the capture cheap; a name can also hold what the game put into it at runtime. See [View hierarchy](/sdk/unity/view-hierarchy#object-names-are-an-opt-in). |
 | Console logs | `CaptureLogs` | on | Includes the Unity console output the package forwards. [Privacy: Console logs](/sdk/unity/privacy/logs) |
 | Network traffic | `CaptureNetwork` | on | [Privacy: Network](/sdk/unity/privacy/network) |
 | WebSocket traffic (iOS) | `CaptureWebSocket` | on | Set on `IOSLaunchOptions`. |
