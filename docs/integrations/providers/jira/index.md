@@ -57,6 +57,12 @@ Provide your Jira host, your username (the email of your Atlassian account) and 
 
 ![Provide authentication info](wz_step6_token.png)
 
+:::warning
+From March 1, 2027, Atlassian automatically revokes personal API tokens that have not made a successful API call in 90 days. If your project files Jira issues rarely, the token can expire between issues. Bugsee then marks the integration as broken. To fix it, create a new API token and enter it with _"Update credentials / authenticate"_ in the integration's menu.
+
+[OAuth 2.0](#oauth-20) connections are not affected, which makes OAuth 2.0 the better choice for Jira Cloud.
+:::
+
 ### Basic authentication
 
 Jira Server and Data Center only. Bugsee signs in with the username and password of a Jira user; the credentials are encrypted at rest and in transit.
