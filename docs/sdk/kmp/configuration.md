@@ -23,6 +23,8 @@ options.wifiOnlyUpload = true
 Bugsee.launch("<your_app_token>", options)
 ```
 
+Put this code in your shared launch function (see [Installation](/sdk/kmp/installation/#shared-launch-function)): a separate Android app module cannot call `Bugsee` itself.
+
 `BugseeLaunchOptions` is generated from the option lists of the native SDKs (Android 7.7.0, iOS 7.2.0) and follows the Android SDK 7 naming.
 
 - **Defaults** are the native SDK defaults of the current platform. They can differ between platforms; today only `captureVideoAdaptive` does.

@@ -86,22 +86,34 @@ The Kotlin CocoaPods plugin (`kotlin("native.cocoapods")`) does not work with th
 
 Launch Bugsee as early as possible in the app lifecycle. It is common to use different app tokens for the Android and iOS apps. Replace `<your_app_token>` with the token from your Bugsee dashboard.
 
+### Shared launch function
+
+Put the launch in a function of your shared module and call it from the entry point of each platform. A separate Android app module cannot call `Bugsee` itself: the library is an `implementation` dependency of the shared module's `commonMain`, which the app module does not see. Alternatively, add the same `com.bugsee:bugsee-kotlin-multiplatform:0.2.0` dependency to the app module too.
+
+```kotlin
+// Shared module, commonMain: BugseeSetup.kt
+import com.bugsee.kmp.Bugsee
+import com.bugsee.kmp.BugseeLaunchOptions
+
+fun launchBugsee(appToken: String) {
+    // Set listeners, filters and providers here, before launch
+    val options = BugseeLaunchOptions()
+    options.reportingTriggerByShake = true
+    Bugsee.launch(appToken, options)
+}
+```
+
 ### Android
 
-Launch Bugsee in your `Application.onCreate()`:
+Call it from your `Application.onCreate()`. The `Application` class is in your Android app module, or in the shared module's `androidMain` in a single-module project:
 
 ```kotlin
 import android.app.Application
-import com.bugsee.kmp.Bugsee
-import com.bugsee.kmp.BugseeLaunchOptions
 
 class MyApplication : Application() {
     override fun onCreate() {
         super.onCreate()
-
-        val options = BugseeLaunchOptions()
-        options.reportingTriggerByShake = true
-        Bugsee.launch("<your_app_token>", options)
+        launchBugsee("<your_app_token>")
     }
 }
 ```
@@ -120,18 +132,14 @@ Do not also declare the app token in the manifest (`com.bugsee.app-token`): the 
 
 ### iOS
 
-Launch Bugsee from your Kotlin iOS entry point, for example the function that creates the Compose view controller:
+Call it from your Kotlin iOS entry point, for example the function that creates the Compose view controller. On iOS, call `launch` on the main thread.
 
 ```kotlin
 import androidx.compose.ui.window.ComposeUIViewController
-import com.bugsee.kmp.Bugsee
-import com.bugsee.kmp.BugseeLaunchOptions
 import platform.UIKit.UIViewController
 
 fun MainViewController(): UIViewController {
-    val options = BugseeLaunchOptions()
-    options.reportingTriggerByShake = true
-    Bugsee.launch("<your_app_token>", options)
+    launchBugsee("<your_app_token>")
 
     return ComposeUIViewController {
         App()
@@ -139,24 +147,20 @@ fun MainViewController(): UIViewController {
 }
 ```
 
-To launch earlier, from your `AppDelegate`'s `application(_:didFinishLaunchingWithOptions:)` or your SwiftUI `App`'s `init()`, call a Kotlin function of your shared module (for example `fun launchBugsee()` in `iosMain`) that calls `Bugsee.launch`. Swift sees `Bugsee` itself only if your framework exports the library.
-
-:::warning[Call launch on the main thread on iOS]
-If `launch` is called on another thread, the iOS SDK reads UIKit state on that thread, which Main Thread Checker reports. While the app is not in the background, the SDK then runs the rest of the launch on the main thread and blocks the calling thread until that part is done. If the main thread waits for the calling thread at that moment, the app hangs, for example when the main thread runs `runBlocking { withContext(Dispatchers.Default) { Bugsee.launch(token) } }`.
-:::
+To launch earlier, from your `AppDelegate`'s `application(_:didFinishLaunchingWithOptions:)` or your SwiftUI `App`'s `init()`, call the shared function from Swift (`BugseeSetupKt.launchBugsee(appToken:)`, named after its Kotlin file). Swift sees `Bugsee` itself only if your framework exports the library.
 
 ### Knowing when the launch is done
 
-`launch` is asynchronous: right after it returns, `Bugsee.isLaunched()` is still `false`. To learn whether the SDK accepted the launch, use the overload with a callback:
+`launch` is asynchronous: right after it returns, `Bugsee.isLaunched()` is still `false`. To learn whether the SDK accepted the launch, use the overload with a callback in your launch function:
 
 ```kotlin
-Bugsee.launch("<your_app_token>", options) { launched ->
+Bugsee.launch(appToken, options) { launched ->
     // true: the SDK accepted the launch. false: it did not happen,
     // for example the token is empty or Bugsee is stopping.
 }
 ```
 
-`true` means the launch was accepted, not that capture is up: the `Launched` [lifecycle event](/sdk/kmp/lifecycle/) tells that. Do not block the main thread waiting for the callback.
+`true` means the launch was accepted, not that capture is up: the `Launched` [lifecycle event](/sdk/kmp/lifecycle/) tells that.
 
 ## Testing the setup
 
