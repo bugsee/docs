@@ -117,9 +117,6 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 ## 2.0.2 (June 1 2022)
 - Feature: Updated native Android SDKs to their latest version. Several race conditions are fixed
 
-## 2.0.1 (May 11 2022)
-- Feature: Update native SDKs to the latest versions (Android: 2.1.2, iOS: 2.1.7)
-
 ## 2.0.0 (Mar 23 2022)
 - Feature: Update native SDKs to the latest versions (Android: 2.0.7, iOS: 2.1.1)
 - Breaking change: Underlying Bugsee SDK was built with the iOS SDK 15.0
@@ -135,9 +132,6 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 - Fix: Broken AddSecureRect API on Android
 - Fix: Missing ClearAllAttributes API on Android
 - Feature: Update native iOS SDK to the latest version
-
-## 1.7.4 (Aug 31 2020)
-- Feature: Update native SDKs to the latest versions
 
 ## 1.7.3 (Jun 15 2020)
 - Fix: Build failure for Unity 2019+
