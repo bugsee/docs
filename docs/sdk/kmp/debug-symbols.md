@@ -19,7 +19,7 @@ The Bugsee Gradle plugin (`com.bugsee.android.gradle`, 4.0.7 or newer), which th
 // androidApp/build.gradle.kts
 plugins {
     id("com.android.application")
-    id("com.bugsee.android.gradle") version "<plugin-version>"
+    id("com.bugsee.android.gradle") version "4.1.2"
 }
 
 bugsee {
