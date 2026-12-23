@@ -54,7 +54,7 @@ Apply the Bugsee Gradle plugin to your Android **application** module (the modul
 // androidApp/build.gradle.kts
 plugins {
     id("com.android.application")
-    id("com.bugsee.android.gradle") version "4.1.2"
+    id("com.bugsee.android.gradle") version "<plugin-version>"
 }
 
 bugsee {
