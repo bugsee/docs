@@ -62,7 +62,7 @@ bugsee {
 }
 ```
 
-Use plugin 4.0.7 or newer: the 4.x line goes with Android SDK 7. [Gradle plugin — Requirements & compatibility](/sdk/android/gradle-plugin/requirements/) lists the AGP and Gradle versions it needs. The plugin also uploads the ProGuard/R8 mapping: see [Debug symbols](/sdk/kmp/debug-symbols/).
+Use plugin 4.0.7 or newer: the 4.x line goes with Android SDK 7. See [Gradle Plugin Releases](/sdk/android/gradle-plugin/releases/) for the latest version. [Gradle plugin — Requirements & compatibility](/sdk/android/gradle-plugin/requirements/) lists the AGP and Gradle versions it needs. The plugin also uploads the ProGuard/R8 mapping (see [Debug symbols](/sdk/kmp/debug-symbols/)) and, for release builds, the [build info](/sdk/android/gradle-plugin/builds-upload/), so a release build connects to the Bugsee server.
 
 The plugin adds Bugsee's extension modules for the libraries it finds in your app's dependencies, but it does not see dependencies declared in Kotlin Multiplatform source sets. Add the modules those need to your app yourself, for example `com.bugsee:bugsee-android-okhttp` for OkHttp capture (see [Network capture](/sdk/kmp/network/)). `bugsee-kotlin-multiplatform-protect` and `bugsee-kotlin-multiplatform-compose` bring `com.bugsee:bugsee-android-compose` with them.
 
@@ -73,10 +73,10 @@ For native (NDK) crashes, enable the plugin's `ndk` block (see [Debug symbols](/
 iOS SDK 7 is published only as the Swift package `https://github.com/bugsee/spm`, not to CocoaPods. The library declares it as a Swift package dependency (Kotlin SwiftPM import) and publishes it with the library, so you do not add Bugsee to your app yourself:
 
 1. Build your shared module into the app with direct integration: an Xcode build phase that runs `embedAndSignAppleFrameworkForXcode`. The Kotlin Gradle plugin links Bugsee into your Kotlin framework and tests.
-2. The first Xcode build fails with the command that adds the Kotlin linkage package, which brings Bugsee into the app, to your Xcode project (`integrateLinkagePackage`). Run it and build again.
+2. The first Xcode build fails with the command that adds the Kotlin linkage package, which brings Bugsee into the app, to your Xcode project (`integrateLinkagePackage`). Run it and build again. The command rewrites the whole `project.pbxproj` (it reorders entries and drops comments), so commit the Xcode project before you run it.
 3. Commit `KotlinMultiplatformLinkedPackage`, the Xcode project and the `Package.resolved` that Xcode writes.
 
-The linkage package names its subpackage after the library version. After you update the library, the first Xcode build regenerates the package and fails with "Synthetic project regenerated": resolve the packages in Xcode (**File > Packages > Resolve Package Versions**) and build again. Delete the previous version's folder under `KotlinMultiplatformLinkedPackage/subpackages`, which is left behind.
+The linkage package names its subpackage after the library version. After you update the library, the first Xcode build regenerates the package and fails with "Synthetic project regenerated": resolve the packages in Xcode (**File > Packages > Resolve Package Versions**), or from the command line with `xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp`, and build again. Delete the previous version's folder under `KotlinMultiplatformLinkedPackage/subpackages`, which is left behind.
 
 :::warning[CocoaPods is not supported]
 The Kotlin CocoaPods plugin (`kotlin("native.cocoapods")`) does not work with the library: it does not accept Swift package dependencies, and its `syncFramework` task fails with "You are using CocoaPods integration with SwiftPM dependencies". Move the shared module to direct integration first ([Kotlin migration guide](https://kotl.in/cocoapods-to-swiftpm-migration)). Do not add the `Bugsee` pod to your Podfile.
@@ -126,7 +126,7 @@ In KMP projects the `AndroidManifest.xml` often has no `android:name` attribute 
     ...>
 ```
 
-Do not also declare the app token in the manifest (`com.bugsee.app-token`): the Android SDK then launches itself at process start and ignores `Bugsee.launch`, its options and its callback included. If you keep the token there, add the `com.bugsee.auto-init` meta-data set to `false` (see [Android installation](/sdk/android/installation/)).
+Do not also declare the app token in the manifest (`com.bugsee.app-token`): the Android SDK then launches itself at process start, and a later `Bugsee.launch` has no effect: its options are ignored with a warning in Logcat, while its callback still gets `true`. If you keep the token there, add the `com.bugsee.auto-init` meta-data set to `false` (see [Android installation](/sdk/android/installation/)).
 
 `launch` starts Bugsee in every process that calls it. If your app runs other processes, check the process name before calling `launch` to keep Bugsee to the main process.
 
@@ -164,6 +164,7 @@ Bugsee.launch(appToken, options) { launched ->
 
 ## Testing the setup
 
+- Check that a test report reaches your Bugsee dashboard. The launch callback does not verify the app token: with a token the server does not know it still gets `true`. On iOS the SDK then writes "Application with this AppToken was not found" to the console and stops.
 - The report triggers (shake, screenshot, notification) are off by default. Turn one on, or call [`Bugsee.showReportDialog()`](/sdk/kmp/manual/#report-dialog), to file a test report.
 - On iOS the SDK sets up no crash handler on the simulator or while a debugger is attached. To test crash reports, run the app on a device, started without the debugger.
 

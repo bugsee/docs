@@ -19,7 +19,7 @@ Bugsee.showReportDialog("Test summary", "Test description", BugseeSeverity.Mediu
 Bugsee.showReportDialog("Test summary", "Test description", BugseeSeverity.Medium, listOf("qa", "ui"))
 ```
 
-The dialog opens with the severity you pass, or with the `reportingDefaultBugPriority` launch option (`High` by default).
+The dialog opens with the severity you pass, or with the `reportingDefaultBugPriority` launch option (`High` by default). The values of `BugseeSeverity`, from the lowest, are `VeryLow`, `Medium`, `High`, `Critical` and `Blocker`.
 
 ## Programmatic upload
 
