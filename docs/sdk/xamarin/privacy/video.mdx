@@ -1,12 +1,9 @@
 ---
 title: "Privacy and video"
-description: "How to protect sensitive UI elements from video capture in Bugsee for Xamarin by masking views, coordinates, or hiding the keyboard."
+description: "How to protect sensitive UI elements from video capture in Bugsee for Xamarin by disabling video, masking screen areas by coordinates, or hiding the keyboard."
 sidebar_position: 1
 slug: "/sdk/xamarin/privacy/video"
 ---
-
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
 
 :::caution[Deprecated]
 Microsoft ended support for Xamarin on May 1, 2024. The Bugsee Xamarin SDK is no longer actively maintained. For new projects, use the [Bugsee .NET SDK](/sdk/dotnet/installation/), which supports .NET MAUI and modern .NET workloads.
@@ -16,38 +13,6 @@ Microsoft ended support for Xamarin on May 1, 2024. The Bugsee Xamarin SDK is no
 
 Video recording can be disabled completely using **VideoEnabled** launch option. See [configuration](/sdk/xamarin/configuration/) for more info.
 
-
-## Marking view as protected in code
-
-
-<Tabs groupId="platform">
-  <TabItem value="ios" label="iOS">
-
-```csharp
-using BugseePlugin;
-
-// ...
-
-// make view protected
-this.myText.SetBugseeProtected(true);
-```
-
-  </TabItem>
-  <TabItem value="android" label="Android">
-
-```csharp
-using BugseePlugin;
-
-// ...
-
-var button = FindViewById<Button>(Resource.Id.myButton);
-
-// make view protected
-button.SetBugseeProtected(true);
-```
-
-  </TabItem>
-</Tabs>
 
 ## Protecting by coordinates
 
