@@ -37,7 +37,7 @@ Each extension has its own dedicated page with setup details and the API it expo
 
 ## Auto-install via the Bugsee Gradle plugin
 
-When the [Bugsee Gradle plugin](/sdk/android/gradle-plugin) is applied, it inspects your project's `implementation` configuration during `withDependencies` and **automatically adds the matching Bugsee extension artifact** at the same version as the plugin whenever it detects a known third-party dependency:
+When the [Bugsee Gradle plugin](/sdk/android/gradle-plugin) is applied, it inspects your project's `implementation` configuration during `withDependencies` and **automatically adds the matching Bugsee extension artifact** on the same SDK version range as the core whenever it detects a known third-party dependency:
 
 | Detected dependency | Auto-added Bugsee module |
 | --- | --- |
@@ -70,7 +70,7 @@ dependencies {
 }
 ```
 
-The auto-pulled version is bounded to the next major version above the plugin's minimum-compatible SDK version (currently `[7.1.0, 8.0.0)`), so you pick up any newer compatible `7.x` release without bumping the plugin — pin the core SDK explicitly if you need to hold a specific version. Opt out via `bugsee { sdkAutoLoad.set(false) }` if you ship the core SDK from a manual classpath path or a locally-published artefact — see the [Gradle plugin reference](/sdk/android/gradle-plugin/auto-load).
+The auto-pulled version is bounded to the next major version above the plugin's minimum-compatible SDK version (currently `[7.5.0, 8.0.0)`), so you pick up any newer compatible `7.x` release without bumping the plugin — pin the core SDK explicitly if you need to hold a specific version. Opt out via `bugsee { sdkAutoLoad.set(false) }` if you ship the core SDK from a manual classpath path or a locally-published artefact — see the [Gradle plugin reference](/sdk/android/gradle-plugin/auto-load).
 
 For OkHttp, installation is fully transparent: the plugin's bytecode instrumentation injects the Bugsee interceptor at every `OkHttpClient.Builder.build()` call site. For **Ktor 2 / Ktor 3 / Cronet**, the plugin adds the artifact but your code still needs an explicit `install(BugseeKtorPlugin...)` / `BugseeCronet.instrument(engine)` call — these clients do not expose a transparent interception point.
 
