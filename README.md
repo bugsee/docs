@@ -7,7 +7,7 @@ features, 30+ integration providers, webhooks, and MCP.
 
 ## Prerequisites
 
-- Node.js 20.19+ or 22.12+
+- Node.js 20.x (20.19.0 or later), or 22.12.0 and later (21.x is not supported)
 
 ## Local development
 

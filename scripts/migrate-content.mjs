@@ -152,7 +152,8 @@ export default sidebars;
 function extractTitle(content) {
   const match = content.match(/^#\s+(.+)$/m);
   if (match) {
-    const title = match[1].trim();
+    // Headings are Markdown: decode backslash escapes (\\ -> \, \* -> *)
+    const title = match[1].trim().replace(/\\([!-/:-@[-`{-~])/g, '$1');
     const newContent = content.replace(/^#\s+.+$/m, '').replace(/^\n+/, '');
     return { title, content: newContent };
   }
