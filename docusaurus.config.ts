@@ -47,6 +47,12 @@ const config: Config = {
     { tagName: 'meta', attributes: { name: 'google-site-verification', content: 'pSQYyObzOo2o2ch9t0rRUGMYzIsh7AfP50AK0PRVw5Q' } },
   ],
 
+  customFields: {
+    // App token for the Bugsee SDK (src/clientModules/bugseeSdk.js). CI sets it from a repository
+    // secret; without it the SDK does not start.
+    bugseeAppToken: process.env.BUGSEE_APP_TOKEN,
+  },
+
   clientModules: [
     './src/clientModules/sessionSync.js',
     './src/clientModules/tokenReplacer.js',

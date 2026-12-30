@@ -61,6 +61,8 @@ jobs:
 
       - name: Build site
         env:
+          # Used by the SDK on the site and by the source map upload.
+          BUGSEE_APP_TOKEN: ${{ secrets.BUGSEE_APP_TOKEN }}
           # Deploys upload the source maps to Bugsee; pull requests only check the setup.
           # See src/plugins/bugseeSourceMaps.js.
           BUGSEE_SOURCE_MAPS: ${{ github.event_name == 'pull_request' && 'dry-run' || 'upload' }}
