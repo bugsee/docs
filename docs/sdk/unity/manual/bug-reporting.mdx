@@ -118,7 +118,16 @@ public static void Upload(
     string description = "",
     IssueSeverity? severity = null,
     IList<string> labels = null)
+
+public static void Upload(
+    string summary,
+    string description,
+    IssueSeverity? severity,
+    IList<string> labels,
+    IDictionary<string, object> options)
 ```
+
+The second overload takes per-report options. The SDKs read only `ReportOptions.VideoIncluded` there: see [Leave the video out of a report](#leave-the-video-out-of-a-report).
 
 ```csharp
 using Bugsee.Contracts.Options;
@@ -176,8 +185,30 @@ The members of `IReport` are the same ones a [report handler](/sdk/unity/report-
 | Labels | `Labels`, `AddLabel`, `SetLabels`, `ClearLabels` |
 | Attributes | `Attributes`, `GetAttribute`, `SetAttribute`, `RemoveAttribute`, `ClearAllAttributes` |
 | Attachments | `Attachments`, `AddAttachmentFile`, `AddAttachmentBytes`, `ClearAttachments` |
+| Video | `VideoIncluded` |
 
-On a report from `CreateReport`, `AddAttachmentFile(path, name, mimeType)` copies the file when you call it, so you can delete the original afterwards. It returns `null` when the file does not exist. Attachment count and size limits come from the native SDKs: see [Attachments](/sdk/unity/report-handler#attachments).
+On a report from `CreateReport`, `AddAttachmentFile(path, name, mimeType)` copies the file when you call it, so you can delete the original afterwards. It returns `null` when the file does not exist. A report keeps at most 5 attachments of at most 3 MB each. The limits apply when you upload the report, and the call that added the attachment does not tell you: see [Attachments](/sdk/unity/report-handler#attachments).
+
+## Leave the video out of a report
+
+You can send one report without its video and keep everything else in it: logs, network events, screenshots and attachments. This works on both platforms, in three ways:
+
+- Set `VideoIncluded = false` on a report from `CreateReport`, or on the report a [report handler](/sdk/unity/report-handler) receives.
+- Pass `ReportOptions.VideoIncluded` to the `Upload` overload that takes `options`.
+- Pass the same key to [`Bugsee.LogException`](/sdk/unity/manual/crash-error-reporting#report-a-handled-exception).
+
+```csharp
+using System.Collections.Generic;
+using Bugsee.Contracts.Options;
+using BugseeSdk = Bugsee.Bugsee;
+
+var options = new Dictionary<string, object> { { ReportOptions.VideoIncluded, false } };
+BugseeSdk.Upload("Payment failed", "Declined at checkout.", IssueSeverity.High, null, options);
+```
+
+The value must be a `bool`: a number such as `0` is ignored. The report lists the video as absent with the reason `excluded_by_app`.
+
+Only that report's video is left out. Frames that were already captured are not redacted, so a later report that covers the same time includes them. To keep content out of every report, use [secure rectangles or blackout](/sdk/unity/privacy/video).
 
 ## Default severities
 

@@ -64,7 +64,7 @@ The key must not be empty. Any other value, including `null`, throws `ArgumentEx
 Native limits apply on top. Each attribute is limited to about 1 KB and all attributes together to about 25 KB. See [Android user & session data](/sdk/android/user-session-data) and [iOS user & session data](/sdk/ios/user-session-data).
 
 :::note[Attribute values read back as `long` and `double`]
-`Bugsee.GetAttribute` returns the kind that was set: `string`, `bool`, `long` or `double`. Every integer reads back as `long` and floating-point values as `double`, on both platforms, whatever width you set. A value set as `1.0` stays floating. In 7.0.0-beta.1 Android returns `long` and `double` as iOS does. Replace `(int)` unboxing with `Convert.ToInt32` or `(long)`.
+`Bugsee.GetAttribute` returns the kind that was set: `string`, `bool`, `long` or `double`. Every integer reads back as `long` and floating-point values as `double`, on both platforms, whatever width you set. A value set as `1.0` stays floating. In 7.x Android returns `long` and `double` as iOS does. Replace `(int)` unboxing with `Convert.ToInt32` or `(long)`.
 :::
 
 ### Read attributes

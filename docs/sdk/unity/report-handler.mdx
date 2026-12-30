@@ -60,9 +60,9 @@ The pipeline waits for you. **Call `completionCallback` exactly once** when you 
 
 ### Threading
 
-Both callbacks run on Unity's main thread, on Android and on iOS. On Android the SDK calls the handler on its own thread, and the wrapper hands the call to the main thread. Keep the callbacks short. Slow work (file reads, compression, network calls) belongs on your own thread, with the completion called when it is done.
+Both callbacks run on Unity's main thread, on Android and on iOS. The SDK calls the handler on its own thread, and the wrapper hands the call to the main thread. Keep the callbacks short. Slow work (file reads, compression, network calls) belongs on your own thread, with the completion called when it is done.
 
-While the game is in the background, Unity's main loop is paused. On Android a handler then waits until the loop resumes, and can miss its deadline: see below.
+While the game is in the background, Unity's main loop is paused. A handler then waits until the loop resumes, and can miss its deadline: see below. A hang report reaches the handler only once the hang is over. On iOS a handler that cannot start within 30 seconds is skipped.
 
 ### Reports that are not handled
 
@@ -110,6 +110,7 @@ An `async void` handler is not covered. An exception thrown after an `await` is 
 | Labels | `Labels`, `AddLabel`, `SetLabels`, `ClearLabels` |
 | Attributes | `Attributes`, `GetAttribute`, `SetAttribute`, `RemoveAttribute`, `ClearAllAttributes` |
 | Attachments | `Attachments`, `AddAttachmentFile`, `AddAttachmentBytes`, `ClearAttachments` |
+| Video | `VideoIncluded` (`true` by default). Set it to `false` to [leave the video out](/sdk/unity/manual/bug-reporting#leave-the-video-out-of-a-report). |
 | Screenshots | `ScreenshotDisplayIds`, `GetScreenshotPng`, `SetScreenshotPng`, `IsScreenshotChanged` |
 
 Attributes you set here apply to this report only. For values that belong on every report, see [User & session data](/sdk/unity/user-session-data). Use `report.Type` to limit a change to one kind of report:
@@ -163,7 +164,7 @@ public override void OnAfterReportCreated(IReport report, bool isTerminating, Ac
 - `AddAttachmentBytes(data, name, mimeType)` returns `null` when `data` is `null`.
 - `AddAttachmentFile(path, name, mimeType)` returns `null` when `path` is empty. On iOS it also returns `null` when the file does not exist or cannot be copied: there the wrapper copies the file into the app's private cache when you call it, and deletes the copy after the report is handled.
 - The `IAttachment` you get back has `Name`, `Filename` and `MimeType` properties and `SetData(byte[])` and `SetData(string)` methods.
-- The size and count limits are those of the native SDKs and differ per platform: Android holds at most 1000 attachments per report, and iOS accepts up to three attachments of at most 3 MB each per source. See [Android report handler](/sdk/android/report-handler#attachments) and [iOS report handler](/sdk/ios/report-handler#attachments). Keep attachments small: they travel with the report on the player's connection.
+- A report keeps at most 5 attachments of at most 3 MB each, on both platforms and however they were added. The SDK drops an attachment past the fifth or over 3 MB (on iOS also an empty one) and logs a warning that names it. On Android, `AddAttachmentBytes` and `AddAttachmentFile` return `null` in a report handler for an attachment that is refused. On iOS the limits apply when the handler completes, and the call does not tell you. See [Android report handler](/sdk/android/report-handler#attachments) and [iOS report handler](/sdk/ios/report-handler#attachments). Keep attachments small: they travel with the report on the player's connection.
 - An attachment cannot remove, replace or redact the screenshot of the report.
 
 ## Screenshots

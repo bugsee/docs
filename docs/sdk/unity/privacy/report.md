@@ -43,6 +43,7 @@ Derive from `ReportHandlerBase` and override what you need. Each method must cal
 | Replace or clear the labels | `report.SetLabels(labels)`, `report.ClearLabels()`; `report.Labels` lists them |
 | Remove the attachments | `report.ClearAttachments()`; `report.Attachments` lists them |
 | Add an attachment | `report.AddAttachmentFile(path, name, mimeType)`, `report.AddAttachmentBytes(data, name, mimeType)` |
+| Leave the video out of the report | `report.VideoIncluded = false` |
 | List, read, replace or remove the screenshot | `ScreenshotDisplayIds`, `GetScreenshotPng`, `SetScreenshotPng` (see below) |
 
 ```csharp
@@ -103,7 +104,7 @@ What to know:
 - **A handler that throws does not drop the report, and it is not a redaction boundary.** The package logs the exception ([bugsee-unity#293](https://github.com/bugsee/bugsee-unity/issues/293)). On Android, the edits made before the throw are kept, because the setters write to the native report at once, and later edits are blocked. On iOS, every edit except a screenshot change is dropped, because the wrapper buffers the edits and sends them with a successful completion. If a handler makes some edits and then throws, Android keeps the earlier edits and iOS drops them. A redaction handler that throws before its first edit uploads the report unredacted on both platforms. A filter differs: a filter that throws drops the event. Make the edits inside a `try` block and call `completionCallback()` in a `finally` block, as the example does.
 - **An `async void` handler is not covered by the package.** An exception thrown after an `await` is not caught by the package, the completion never runs, and the report waits for the abandon timeout (about 31 seconds with the default 30-second handler timeout) before it continues unchanged.
 - **Edits after the handler's turn are not applied.** Do not keep the `IReport` and change it later.
-- **The handler cannot remove the video, the logs or the network traffic from a report.** Use the capture options and the filters.
+- **The handler can leave the video out, but cannot remove the logs or the network traffic.** Set `report.VideoIncluded = false` to send the report without its video. Frames already captured are not redacted, so a later report can include them: see [Leave the video out of a report](/sdk/unity/manual/bug-reporting#leave-the-video-out-of-a-report). For logs and network traffic, use the capture options and the filters.
 - **A report from `Bugsee.CreateReport`.** `IReport.Email` set on a report from `Bugsee.CreateReport` is used on Android. On iOS it is dropped with a warning, because the managed upload cannot carry it. Use `Bugsee.SetUserIdentifier` there.
 
 ## The report screenshot

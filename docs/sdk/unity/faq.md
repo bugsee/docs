@@ -68,7 +68,7 @@ See [Android build setup](/sdk/unity/build-setup/android) and [Symbolication: C#
 
 **8. Why are the frames of my handled exceptions not symbolicated? What are Public and Debugging symbols?**
 
-This is a known issue in 7.0.0-beta.1. Handled managed exceptions in a Release IL2CPP build on Android, without IL2CPP line information, stay unsymbolicated (no file and line) when the symbols are Public, which means a symbol table only. Use Debugging symbols plus the IL2CPP line map: set **Create symbols.zip** to Debugging, or use the menu item **Bugsee > Android > Use Full Native Symbols (Debugging) For Symbol Upload**. Development builds send no addresses on Android, and Debugging symbols do not change that.
+This is a known issue in 7.0.0-beta.4. Handled managed exceptions in a Release IL2CPP build on Android, without IL2CPP line information, stay unsymbolicated (no file and line) when the symbols are Public, which means a symbol table only. Use Debugging symbols plus the IL2CPP line map: set **Create symbols.zip** to Debugging, or use the menu item **Bugsee > Android > Use Full Native Symbols (Debugging) For Symbol Upload**. Development builds send no addresses on Android, and Debugging symbols do not change that.
 
 Also, switching from Public to Debugging symbols for the same `libil2cpp.so` build id may leave frames raw on the dashboard. This is open and under investigation: [issue 263](https://github.com/bugsee/bugsee-unity/issues/263). See [Symbolication: Android](/sdk/unity/symbolication/android#public-and-debugging-symbols).
 
@@ -105,7 +105,7 @@ Change the tag in the package URL, either in the Package Manager or in `Packages
 ```json
 {
   "dependencies": {
-    "com.bugsee.unity": "https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.1"
+    "com.bugsee.unity": "https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.4"
   }
 }
 ```
