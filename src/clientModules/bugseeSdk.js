@@ -8,9 +8,11 @@
 // Production builds only: `npm start` serves hot-reloading dev code whose errors and reloads are
 // noise, and would pollute the real app's data with local development sessions.
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+import bugseeApp from '../bugsee-app.json';
 
-// Public client app token (it ships in the browser bundle by design). The one place it is set.
-const BUGSEE_APP_TOKEN = 'e804ff6f-a7d3-4b3a-9b6f-c5105ada2d7b';
+// Public client app token (it ships in the browser bundle by design). It is set in bugsee-app.json,
+// which src/plugins/bugseeSourceMaps.js also reads: the source maps must go to the same application.
+const BUGSEE_APP_TOKEN = bugseeApp.appToken;
 
 // Session replay masks all text and inputs and blocks media by default, which already hides what other
 // client modules inject per visitor: the signed-in name / org / avatar (sessionSync.js) and the visitor's
