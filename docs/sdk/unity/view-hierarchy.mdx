@@ -86,8 +86,8 @@ BugseeSdk.Launch("<your iOS app token>", options);
 
 A value that is none of these names, such as a typo set with `SetCustomOption`, is treated as `None` and logged: an option that asks for less never sends more. A `Relaunch` that leaves the option out goes back to `Scene`.
 
-:::info[Changed after 7.0.0-beta.2]
-Up to 7.0.0-beta.2 the enum had three values, `None`, `NamesOnly` and `All` (the default), and both `NamesOnly` and `All` sent object names. `class_name` was the type of the first component, so a mesh object read `MeshFilter` and a button read `Image`; it is now `MeshRenderer` and `Button`. `NamesOnly` is now `StructureWithNames` and `All` is now `SceneWithNames`; the old members are removed, and the stored strings `"NamesOnly"` and `"All"` are still read as those two values. An app that did not set the option sent names and no longer does: set `SceneWithNames` to keep them.
+:::info[Changed in 7.0.0-beta.3]
+Up to 7.0.0-beta.2 the enum had three values, `None`, `NamesOnly` and `All` (the default), and both `NamesOnly` and `All` sent object names. `class_name` was the type of the first component, so a mesh object read `MeshFilter` and a button read `Image`; it is now `MeshRenderer` and `Button`. `NamesOnly` is now `StructureWithNames` and `All` is now `SceneWithNames`; the old members are removed, and the stored strings `"NamesOnly"` and `"All"`, and the numbers 1 and 2, are still read as those two values. An app that did not set the option sent names and no longer does: set `SceneWithNames` to keep them.
 :::
 
 :::warning[The default sends positions and 3D geometry]
@@ -135,10 +135,10 @@ What is not captured:
 
 The capture is limited so that a large scene cannot slow the game or delay the report.
 
-- **At most 1500 nodes.** The root counts as one.
+- **Time first, then at most 8000 nodes.** The deadlines below usually end the walk of a large scene before it reaches the ceiling. The root and the scene nodes count.
 - **At most 24 levels deep.** The root is level 1.
 - **A `scene` block of at most 5000 objects.** See [How much of the scene is sent](#how-much-of-the-scene-is-sent).
-- **Deadlines counted from the request.** The walk stops taking nodes at 250 ms, and the scene is read until 290 ms. Writing the result stops at 370 ms, and a timer answers with nothing at 400 ms if no reply was sent. The native SDK waits 500 ms from the request and ignores a later reply. The 400 ms is a target: a thread pool that the game has saturated can delay the reply, and the SDK then ignores it.
+- **Deadlines counted from the request.** The walk stops at 290 ms, or at 250 ms with `Structure` and `StructureWithNames`, which read no `scene` block. Writing the result stops at 370 ms, and a timer answers with nothing at 400 ms if no reply was sent. The native SDK waits 500 ms from the request and ignores a later reply. The 400 ms is a target: a thread pool that the game has saturated can delay the reply, and the SDK then ignores it.
 
 When a cap or deadline stops the walk, the result is still valid JSON, and the nodes where it stopped carry `truncated: true`. The report keeps the native hierarchy either way.
 
@@ -146,19 +146,20 @@ When a cap or deadline stops the walk, the result is still valid JSON, and the n
 
 Unity objects can be read only on the main thread. To keep the cost there small:
 
-- **Main thread: only the read.** The package copies component types, instance ids, geometry and, when you opted in, names into plain arrays in short slices, at most 5% of a frame per slice and one slice per frame. At 60 Hz that is about 0.83 ms. When the game's real frames are longer than the display's, the slice is 5% of those, at most 5 ms.
+- **Main thread: only the read.** The package copies component types, instance ids, geometry and, when you opted in, names into plain arrays in short slices, one slice per frame. A slice takes 5% of a frame, and up to 10% when the rest of the scene would not be read by the deadline otherwise. At 60 Hz that is about 0.83 ms, and at most 1.67 ms. When the game's real frames are longer than the display's, the share is of those, at most 10 ms.
+- **One walk for the tree and the `scene` block.** An object is in the `scene` block only when its node is in the tree. The walk lists the root objects of every scene first and then reads their subtrees, the smallest first, so one big root object does not take the time from the others.
 - **Worker thread: everything else.** Building the tree, the secure-rectangle test and the JSON run on a thread-pool thread. The main thread never waits for it.
 
 Because a large scene is read over several frames:
 
-- A large scene may be read only in part within the 250 ms walk, and comes back with `truncated` set.
+- A large scene may be read only in part before the deadline, and comes back with `truncated` set. The `scene` block is then missing the same objects.
 - An object that moves is not captured at one instant.
 - A scene loaded or unloaded during the read marks the tree `truncated`. Objects destroyed during the read are skipped.
 
 Other cases:
 
 - One capture runs at a time. A request made while one is running joins it and gets the same result.
-- When the app pauses, for example because a manual report opens a native screen, the rest of the walk is read at once, still within its deadline. When the player quits, the running capture is answered with nothing.
+- When the app pauses, for example because a manual report opens a native screen, the rest of the walk is read at once, still within its deadline and in at most 25 ms of the main thread. What it does not reach is marked `truncated`. When the player quits, the running capture is answered with nothing.
 - A request made while Unity's main thread is inside a synchronous SDK call, such as while it logs an exception, is answered with nothing at once. The report then carries the native hierarchy only.
 - On iOS, a scene of at most 48 nodes that the first slice completes is written and answered inside the request.
 

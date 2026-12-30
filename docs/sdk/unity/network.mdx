@@ -169,7 +169,7 @@ Keep these rules in mind:
 - **Do not keep the event.** The event is valid only inside the callback. Using it afterward throws `ObjectDisposedException` on Android.
 - **Assign `Headers` back.** On Android, `Headers` returns a copy, so editing the returned dictionary in place does not change the event. On iOS it is live. Assign the edited dictionary to `e.Headers` on both.
 - **A filter that throws drops the event.** The SDK records nothing for that event.
-- **The filter runs on the Unity main thread.** On Android the SDK calls it on its own threads and the package hands each call to the main thread, which processes its queue in `Update`. While the app is in the background Unity's loop is paused, so the call waits until the app resumes.
+- **The filter runs on the Unity main thread.** On Android the SDK calls it on its own threads and the package hands each call to the main thread, which processes its queue in `Update`. While the app is in the background Unity's loop is paused, so the call waits until the app resumes. On Android the SDK drops an event if its network filter does not answer within 10 seconds, and the package withholds a later reply.
 - **A filter that blocks forever blocks the main thread.** Keep it short.
 
 ### Filters and the built-in redaction

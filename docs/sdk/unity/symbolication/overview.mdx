@@ -95,7 +95,7 @@ Every upload carries a version and a build number, and Bugsee matches them to th
 | An upload from a CI job after the build | `bugsee-cli debug-files upload`. See [Uploading debug information files](/cli/debug-files). |
 | No uploads from a build | `BUGSEE_NO_SYMBOL_UPLOAD`, or leave `BUGSEE_APP_TOKEN` unset. |
 
-## Known issues in 7.0.0-beta.1
+## Known issues in 7.0.0-beta.4
 
 - Handled managed exceptions in a Release IL2CPP build on Android without IL2CPP line information stay unsymbolicated (no file:line) when the symbols are Public (symbol table only). Use Debugging symbols plus the IL2CPP line map. Development builds send no addresses on Android, and Debugging symbols do not change that.
 - Switching the symbol level from Public to Debugging for the same `libil2cpp.so` build id may leave frames raw on the dashboard. This is open and under investigation ([issue 263](https://github.com/bugsee/bugsee-unity/issues/263)).

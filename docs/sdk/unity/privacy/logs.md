@@ -72,7 +72,7 @@ public static class BugseeStartup
 }
 ```
 
-`CaptureLogsUseAllSources` (Android only, off by default) makes the SDK query all logcat buffers instead of the default sources. Leave it off unless you need the other buffers.
+`CaptureLogsUseAllSources` (Android only) is deprecated: the Android SDK accepts it and does nothing with it. Remove it from your launch options.
 
 ## Redacting with a log filter
 

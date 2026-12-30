@@ -25,10 +25,10 @@ See [Overview](/sdk/unity/overview#requirements) for the full list.
 The package is installed from git, pinned to a release tag:
 
 ```
-https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.1
+https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.4
 ```
 
-Always include the `#v7.0.0-beta.1` part. Without a tag, Unity follows the repository's default branch, which is not a release.
+Always include the `#v7.0.0-beta.4` part. Without a tag, Unity follows the repository's default branch, which is not a release.
 
 Pick one of the following routes.
 
@@ -45,7 +45,7 @@ Add the dependency to `Packages/manifest.json`. Unity resolves it the next time 
 ```json
 {
   "dependencies": {
-    "com.bugsee.unity": "https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.1"
+    "com.bugsee.unity": "https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.4"
   }
 }
 ```
@@ -55,8 +55,8 @@ Add the dependency to `Packages/manifest.json`. Unity resolves it the next time 
 Unity accepts a git URL that ends in `.git` (before the optional `#tag`) or starts with `git+`. Other spellings are rejected as an invalid version. For a clone on disk or a mirror, use one of these forms:
 
 ```
-file:///path/to/bugsee-unity.git#v7.0.0-beta.1
-git+file:///path/to/bugsee-unity#v7.0.0-beta.1
+file:///path/to/bugsee-unity.git#v7.0.0-beta.4
+git+file:///path/to/bugsee-unity#v7.0.0-beta.4
 ```
 
 ### From disk
@@ -74,7 +74,7 @@ In `manifest.json` the entry is `"com.bugsee.unity": "file:/path/to/bugsee-unity
 Unity needs the package files under a top-level `package/` folder, which is what `npm pack` makes. It rejects an archive whose files are at the top level or under another folder name. That includes GitHub's "Source code" download, whose top folder is named after the repository and the tag. From a checkout, make the archive with:
 
 ```bash
-git archive --format=tar.gz --prefix=package/ -o bugsee-unity-7.0.0-beta.1.tgz v7.0.0-beta.1
+git archive --format=tar.gz --prefix=package/ -o bugsee-unity-7.0.0-beta.4.tgz v7.0.0-beta.4
 ```
 
 ## What the package declares
@@ -151,7 +151,7 @@ If nothing arrives, check that the token matches the platform of the build, and 
 
 ## Sample project
 
-The repository ships a small sample game that exercises the API. Open [`Samples~/BugseeMiniGame`](https://github.com/bugsee/bugsee-unity/tree/v7.0.0-beta.1/Samples~/BugseeMiniGame) in Unity Hub (Unity 2021.3 or later).
+The repository ships a small sample game that exercises the API. Open [`Samples~/BugseeMiniGame`](https://github.com/bugsee/bugsee-unity/tree/v7.0.0-beta.4/Samples~/BugseeMiniGame) in Unity Hub (Unity 2021.3 or later).
 
 ## Next steps
 

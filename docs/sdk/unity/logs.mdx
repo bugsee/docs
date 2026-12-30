@@ -37,7 +37,7 @@ Set these launch options on `AndroidLaunchOptions` or `IOSLaunchOptions`. See [C
 | --- | --- | --- | --- | --- |
 | `CaptureLogs` | Both | `bool` | `true` | Capture logs. Unity console lines and, on Android, Logcat are recorded while it is on. |
 | `CaptureLogsLevel` | Both | `LogLevel` | `Verbose` | Lines more verbose than this level are dropped. On Android it applies to the lines the SDK reads from logcat, not to the Unity console lines the package forwards. |
-| `CaptureLogsUseAllSources` | Android | `bool` | `false` | Read all Logcat buffers (system, radio and others) instead of the default sources. |
+| `CaptureLogsUseAllSources` | Android | `bool` | `false` | Deprecated: the Android SDK accepts it and does nothing with it. |
 
 `LogLevel` has the values `Error` (1), `Warning` (2), `Info` (3), `Debug` (4) and `Verbose` (5).
 

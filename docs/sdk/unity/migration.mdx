@@ -10,7 +10,7 @@ This page documents Bugsee Unity SDK **7.x**, which is in beta and can change be
 :::
 
 :::note
-This guide compares Bugsee Unity SDK 6.0.x (the `.unitypackage`, namespace `BugseePlugin`) with Bugsee Unity SDK 7.0.0-beta.1. If you are setting up a new project, start from [Installation](/sdk/unity/installation) instead.
+This guide compares Bugsee Unity SDK 6.0.x (the `.unitypackage`, namespace `BugseePlugin`) with Bugsee Unity SDK 7.0.0-beta.4. If you are setting up a new project, start from [Installation](/sdk/unity/installation) instead.
 :::
 
 :::note[TL;DR]
@@ -20,8 +20,8 @@ This guide compares Bugsee Unity SDK 6.0.x (the `.unitypackage`, namespace `Bugs
 ## Before you start
 
 - [ ] Commit or back up your project. The migration deletes the 6.x plugin folders and edits every file that calls Bugsee.
-- [ ] Read the Beta banner above. 7.0.0-beta.1 can change between betas, and 6.x stays the stable release.
-- [ ] Install 7.x from the pinned git tag with the Unity Package Manager, as described in [Installation](/sdk/unity/installation). Do not install without the `#v7.0.0-beta.1` part.
+- [ ] Read the Beta banner above. 7.x can change between betas, and 6.x stays the stable release.
+- [ ] Install 7.x from the pinned git tag with the Unity Package Manager, as described in [Installation](/sdk/unity/installation). Do not install without the `#v7.0.0-beta.4` part.
 
 ## 1. Installation and requirements
 
@@ -42,7 +42,7 @@ Do these steps in order:
 3. Remove `gameObject.AddComponent<Bugsee>()` from any code that did a manual launch. In 6.x the `Bugsee` class was a component that had to be on a scene object, and the launcher gave that object the name `bgs_gameObject`. In 7.x `Bugsee` is a static class, so `AddComponent<Bugsee>()` does not compile, and nothing in your scene is required. The package creates its own helper object, `Bugsee.MainThreadDispatcher`, before the first scene loads.
 4. Remove the `BugseeEventsListener` component from your main camera if you added it for GPU information. The 7.x package has no such component.
 5. If you wrote your own `partial class BugseeLauncher` (in namespace `BugseePlugin`) that set `AndroidOptionsHandler` and `IosOptionsHandler`, delete that file and move its options into your own launch code (see section 2).
-6. Add the package from `https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.1`. See [Installation](/sdk/unity/installation).
+6. Add the package from `https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.4`. See [Installation](/sdk/unity/installation).
 
 The package needs no scoped registry and no custom Gradle template. If your project already uses the External Dependency Manager for other SDKs, it keeps working. See [Android build setup](/sdk/unity/build-setup/android) and [iOS build setup](/sdk/unity/build-setup/ios) for what the package changes in the exported projects.
 
@@ -403,7 +403,7 @@ The client signature of a managed exception changed too. 6.x hashed the exceptio
 ## 8. Migration checklist
 
 - [ ] Delete `Assets/Plugins/Bugsee`, `Assets/Plugins/iOS/Bugsee` and `Assets/Plugins/Android/Bugsee-Unity.aar`, the `BugseeLauncher` component, any `AddComponent<Bugsee>()` call and the `BugseeEventsListener` component.
-- [ ] Add `com.bugsee.unity` from `https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.1`.
+- [ ] Add `com.bugsee.unity` from `https://github.com/bugsee/bugsee-unity.git#v7.0.0-beta.4`.
 - [ ] Replace `using BugseePlugin;` with `using Bugsee.Contracts.Options;` (and the other namespaces you need) and `using BugseeSdk = Bugsee.Bugsee;`.
 - [ ] Port the launch to `BugseeSdk.Launch(token, options)` with `AndroidLaunchOptions` or `IOSLaunchOptions`.
 - [ ] Rename options (4.1), remove the dropped ones (4.2), and set the trigger options you relied on (shake, notification bar, iOS screenshot).

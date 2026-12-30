@@ -124,7 +124,7 @@ Call `Install()` before `Bugsee.Launch`.
 - **A filter that throws drops the event.** The package does not record the event unfiltered.
 - **Use the event you are given.** The event is valid only inside the callback. Do not keep it. On Android, a copy you stored throws `ObjectDisposedException` after the callback.
 - **Passing `null` to `SetNetworkEventFilter` removes the filter.** Events are then recorded without your filter.
-- **The filter runs on the Unity main thread.** The SDK calls it on its own thread, and the package hands the call to the main thread. While the app is in the background, Unity's loop is paused, and the calls wait until it resumes. The package gives the network filter no timeout of its own. A filter that blocks forever blocks the main thread.
+- **The filter runs on the Unity main thread.** The SDK calls it on its own thread, and the package hands the call to the main thread. While the app is in the background, Unity's loop is paused, and the calls wait until it resumes. The package gives the network filter no timeout of its own. On Android the SDK drops an event if its network filter does not answer within 10 seconds, and the package withholds a later reply. A filter that blocks forever blocks the main thread.
 
 ### What the filter does not cover
 

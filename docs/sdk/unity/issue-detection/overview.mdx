@@ -96,6 +96,7 @@ The master switch `DetectAndReportExit` (default `true`) enables the provider. T
 | Option | Default | What it reports |
 | --- | --- | --- |
 | `DetectAndReportExitLowMemory` | `true` | Low-memory kills. They are reported as crashes. |
+| `DetectAndReportExitMemoryLimit` | `true` | Kills by the Android 17 Memory Limiter, reported as `AppExit::MemoryLimit`. |
 | `DetectAndReportExitNotResponding` | `true` | ANRs (not responding). |
 | `DetectAndReportExitNotRespondingAsCrash` | `false` | Files ANR exits as crashes. |
 | `DetectAndReportExitLowMemoryBackgroundAsError` | `false` | Files a low-memory kill of a process that was in the background as an error instead of a crash. Needs `DetectAndReportExitLowMemory`. |

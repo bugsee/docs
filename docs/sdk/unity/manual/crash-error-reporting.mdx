@@ -187,7 +187,7 @@ Notes:
 
 - A `null` exception is ignored.
 - Report an exception you threw, not one you only created. For a thrown exception on an IL2CPP player, the SDK also sends the native addresses of the stack, which let Bugsee resolve file and line numbers. A `new Exception(...)` that was never thrown has no native stack.
-- On iOS, the options dictionary honors only the key `skipFrames`. The keys `labels`, `includeVideo` and `mergingRules` are ignored, with a one-time warning in the Unity console and the native log. A logged exception takes no labels and always carries the live capture. To set labels, use a [report handler](/sdk/unity/report-handler).
+- The options dictionary takes `ReportOptions.VideoIncluded` (both platforms): `false` [leaves the video out](/sdk/unity/manual/bug-reporting#leave-the-video-out-of-a-report) of this report. On iOS it also takes `ReportOptions.SkipFrames`. On iOS the keys `labels`, `includeVideo` and `mergingRules` are ignored, with a one-time warning in the Unity console and the native log. A logged exception takes no labels. To set labels, use a [report handler](/sdk/unity/report-handler).
 - In 7.x the SDK computes a new signature for managed exceptions (user frames only, never the message). Issues grouped before you update to 7.x can regroup.
 - From a background thread, report with `Debug.LogException` as described above.
 
@@ -227,7 +227,7 @@ The mapping and symbols are uploaded by the build. See [Symbolication](/sdk/unit
 
 ### Known issues
 
-These apply to Bugsee Unity SDK 7.0.0-beta.1:
+These apply to Bugsee Unity SDK 7.0.0-beta.4:
 
 - **Android, Release IL2CPP, Public symbols.** Handled managed exceptions in a Release IL2CPP build without IL2CPP line information stay unsymbolicated (no file and line) when the symbols are Public (symbol table only). Use Debugging symbols with the il2cpp line map: set **Create symbols.zip** to **Debugging** in Player Settings, use the menu **Bugsee > Android > Use Full Native Symbols (Debugging) For Symbol Upload**, or set `BUGSEE_ANDROID_FULL_SYMBOLS=1`.
 - **Android, Development IL2CPP.** Development builds send no addresses, and Debugging symbols do not change that.

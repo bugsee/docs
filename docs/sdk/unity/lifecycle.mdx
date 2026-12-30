@@ -186,7 +186,7 @@ The constants mirror the Android SDK's list. The native SDKs decide which events
 
 If you turned on iOS native early launch at export, the SDK starts at app launch, before the first scene, and the first `Bugsee.Launch` adopts that running session instead of starting a second one. See [iOS build setup](/sdk/unity/build-setup/ios#early-launch).
 
-Known issue: after an iOS launch that died before the app became active, the next launch can block the main thread for up to about 8 seconds. An app that uses early launch can hit it. Details are in the early launch section of the [iOS build setup](/sdk/unity/build-setup/ios#early-launch).
+Known issue: after an iOS launch that died before the app became active, the next launch can block the main thread for up to about half a second, and for up to about 8 seconds after two such launches in a row. An app that uses early launch can hit it. Details are in the early launch section of the [iOS build setup](/sdk/unity/build-setup/ios#early-launch).
 
 ## Related pages
 

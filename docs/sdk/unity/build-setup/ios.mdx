@@ -99,7 +99,7 @@ How the first `Bugsee.Launch` behaves with early launch:
 - **Not on the Simulator.** Early launch does nothing there.
 
 :::caution[Known issue]
-After an iOS launch that died before the app became active, the next launch may block the main thread for up to about 8 seconds while the crash report is uploaded. The fix is in the native iOS SDK and is not released yet. Unity launches that start at `Bugsee.Launch` do not hit it, because the SDK starts while the app is active. Early launch starts the SDK at app launch, before the app is active, so an app that uses it can hit this.
+After an iOS launch that died before the app became active, the next launch can block the main thread for up to about half a second while the crash report is sent, and for up to about 8 seconds only after two such launches in a row. Unity launches that start at `Bugsee.Launch` do not hit it, because the SDK starts while the app is active. Early launch starts the SDK at app launch, before the app is active, so an app that uses it can hit this.
 :::
 
 ## Related pages
