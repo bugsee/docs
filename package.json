@@ -52,7 +52,7 @@
     ]
   },
   "engines": {
-    "node": ">=20.18.1"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "overrides": {
     "@docusaurus/core": {
@@ -66,6 +66,9 @@
     },
     "sockjs": {
       "uuid": "^11.1.1"
-    }
+    },
+    "css-what": "^8.1.0",
+    "parse5": "^8.1.1",
+    "websocket-driver": "^0.8.3"
   }
 }
