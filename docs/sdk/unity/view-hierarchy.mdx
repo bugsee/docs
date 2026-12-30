@@ -169,11 +169,11 @@ In development builds, each capture writes one console line that starts with `[B
 
 The hierarchy follows the same privacy rules as video and screenshots. A node whose box overlaps a secure rectangle registered with `Bugsee.AddSecureRectangle` or `Bugsee.AddSecureScreenRectangle` loses its `options.name` and `options.components`. Its `class_name` and bounds stay (with `Structure` and `StructureWithNames` no node has bounds written, but the test still uses the boxes the package computes). Without a `WithNames` value there is no name to lose, and the node still loses its component list. Each node is judged by its own box, so a full-screen container is protected and its far-away children are not.
 
-A node with no usable bounds counts as covered while any secure rectangle is registered. This applies to a node whose box the package cannot place, not to every node under `Structure` or `StructureWithNames`: those values only leave `bounds` out of the report, and the same nodes lose their labels as with `Scene` and `SceneWithNames`.
+A node with no usable bounds counts as covered while any secure rectangle is registered. This applies to a node whose box the package cannot place, not to every node under `Structure` or `StructureWithNames`: those values only leave `bounds` out of the report, and the same nodes lose their component lists, and their names when names are sent, as with `Scene` and `SceneWithNames`.
 
-:::caution[The test is exact only at native resolution]
-The overlap test compares the node boxes, which are in Unity's render pixels, with the secure rectangles as registered, in native pixels. It is exact only when Unity renders at the native resolution and fills the screen. With Resolution Scaling, `Screen.SetResolution` or a surface that is offset in the window, a node under a rectangle can keep its name and components. GameObject names are not sent unless you set a `WithNames` value. If the component type names must not reach Bugsee either, set `CaptureViewHierarchy = false`, which turns the view hierarchy capture off.
-:::
+The test works at any render resolution. The package converts the registered rectangles to Unity's render pixels before it compares them, so Resolution Scaling, `Screen.SetResolution` and a surface that is offset in the window are accounted for. While the position of the surface cannot be read, or the screen is mid-rotation, every node counts as covered for the rest of that capture.
+
+A covered node keeps its `class_name`, which is often the name of your own script. If no class or component type name may reach Bugsee, set `CaptureSceneGraph = SceneGraphCapture.None`, which sends no managed tree.
 
 See [Privacy: video](/sdk/unity/privacy/video) and [Video capture](/sdk/unity/video-capture#secure-rectangles) for how to register rectangles.
 

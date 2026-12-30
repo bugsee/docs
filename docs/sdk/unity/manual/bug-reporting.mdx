@@ -118,7 +118,16 @@ public static void Upload(
     string description = "",
     IssueSeverity? severity = null,
     IList<string> labels = null)
+
+public static void Upload(
+    string summary,
+    string description,
+    IssueSeverity? severity,
+    IList<string> labels,
+    IDictionary<string, object> options)
 ```
+
+The second overload takes per-report options. The SDKs read only `ReportOptions.VideoIncluded` there: see [Leave the video out of a report](#leave-the-video-out-of-a-report).
 
 ```csharp
 using Bugsee.Contracts.Options;
