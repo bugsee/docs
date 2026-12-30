@@ -21,6 +21,7 @@
     "typecheck": "tsc"
   },
   "dependencies": {
+    "@bugsee/bugsee": "^0.1.0-beta.11",
     "@docusaurus/core": "3.10.2",
     "@docusaurus/faster": "^3.10.2",
     "@docusaurus/plugin-client-redirects": "3.10.2",
@@ -51,7 +52,7 @@
     ]
   },
   "engines": {
-    "node": ">=20.18.1"
+    "node": "^20.19.0 || >=22.12.0"
   },
   "overrides": {
     "@docusaurus/core": {
@@ -65,6 +66,9 @@
     },
     "sockjs": {
       "uuid": "^11.1.1"
-    }
+    },
+    "css-what": "^8.1.0",
+    "parse5": "^8.1.1",
+    "websocket-driver": "^0.8.3"
   }
 }

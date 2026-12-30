@@ -1,0 +1,47 @@
+.brandCol {
+  grid-column: 1 / -1;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 0.875rem;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--nc-text);
+}
+
+.brand img {
+  height: 18px;
+  width: auto;
+}
+
+.tagline {
+  max-width: 30ch;
+  margin: 0 0 1.125rem;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--nc-subtle);
+}
+
+.social {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.social a {
+  display: inline-flex;
+  color: var(--nc-subtle);
+  transition: color 0.15s;
+}
+
+.social a:hover {
+  color: var(--nc-accent-text);
+}
+
+@media (min-width: 996px) {
+  .brandCol {
+    grid-column: auto;
+  }
+}

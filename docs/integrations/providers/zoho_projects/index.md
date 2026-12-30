@@ -9,10 +9,10 @@ slug: "/integrations/providers/zoho_projects"
 
 ### Supported authentication methods
 
-- [Personal token](#personal-tokens)
+- [Personal token](#personal-token)
 
 
-### Personal tokens
+### Personal token
 
 :::info
 No custom configuration required in Zoho Projects for this type of authentication.
@@ -20,7 +20,7 @@ No custom configuration required in Zoho Projects for this type of authenticatio
 
 Start Bugsee integration wizard and select "Personal token" in the first step of integration wizard. Click "Next".
 
-![Select basic authentication](wz_step1_token.png)
+![Select personal token](wz_step1_token.png)
 
 You will be presented with the window where your token will be printed. Copy it and close the window.
 

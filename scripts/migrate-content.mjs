@@ -126,7 +126,7 @@ function generateSidebarItem(item, position) {
 }
 
 function escapeSingleQuote(s) {
-  return s.replace(/'/g, "\\'");
+  return s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
 
 function generateSidebarsTs(navItems) {
@@ -152,7 +152,8 @@ export default sidebars;
 function extractTitle(content) {
   const match = content.match(/^#\s+(.+)$/m);
   if (match) {
-    const title = match[1].trim();
+    // Headings are Markdown: decode backslash escapes (\\ -> \, \* -> *)
+    const title = match[1].trim().replace(/\\([!-/:-@[-`{-~])/g, '$1');
     const newContent = content.replace(/^#\s+.+$/m, '').replace(/^\n+/, '');
     return { title, content: newContent };
   }
@@ -516,7 +517,7 @@ function main() {
 
     // 6. Generate front matter
     const slug = generateSlug(filePath);
-    const frontMatterTitle = (title || meta.label || '').replace(/"/g, '\\"');
+    const frontMatterTitle = (title || meta.label || '').replace(/\\/g, '\\\\').replace(/"/g, '\\"');
     let frontMatter = `---\ntitle: "${frontMatterTitle}"\nsidebar_position: ${meta.position}\nslug: "${slug}"\n---\n\n`;
 
     // 7. Add Tabs import for .mdx files

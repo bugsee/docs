@@ -9,11 +9,14 @@ slug: "/sdk/unity/v6/release-notes"
 This page documents Bugsee Unity SDK **6.x**, the current stable release. The new **7.x** SDK is in beta: see [Migrating from 6.x to 7.x](/sdk/unity/migration) to evaluate it, or the [7.x overview](/sdk/unity/overview) to start a new integration.
 :::
 
+## 6.0.3 (August 18 2026)
+- Feat: Updated native SDKs to their latest versions (Android: [6.0.4](/sdk/android/v6/release-notes/#604-june-22-2026), iOS: [6.3.1](/sdk/ios/v6/release-notes/#631-july-31-2026))
+
 ## 6.0.2 (March 20 2026)
 - Feat: Updated native SDKs to their latest versions (Android: [6.0.2](/sdk/android/v6/release-notes/#602-march-11-2026), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
 
-## 6.0.0 (March 6 2026)
-- Feat: Updated native SDKs to their latest versions (Android: [6.0.0](/sdk/android/v6/release-notes/#600-december-9-2025), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
+## 6.0.1 (March 6 2026)
+- Feat: Updated native SDKs to their latest versions (Android: [6.0.1](/sdk/android/v6/release-notes/#601-march-6-2026), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
 - Breaking: \[iOS\] Minimum deployment target is iOS 12.0
 - Breaking: \[Android\] Bugsee SDK is now built with Android SDK version 35, hence requires compileSDKVersion 35
 - Breaking: \[Android\] AGP 8.6.0 or newer is now required
@@ -53,16 +56,21 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 - Feat: Updated native SDKs to their latest versions (Android: 5.4.1, iOS: 5.3.2)
 - Feat: \[Android\] 16KB memory pages support
 
-## 5.2.0 (April 23 2024)
+## 5.2.0 (April 24 2024)
 - Fix: \[Android\] In some cases, video before FG->BG->FG transitions may be absent
 - Note: \[Android\] compileSdkVersion 34 and up is now required
+- Note: The package available for download was rebuilt on June 14 2024 with Android SDK [5.0.5](/sdk/android/v6/release-notes/#505-may-28-2024) and iOS SDK [5.0.2](/sdk/ios/v6/release-notes/#502-april-11-2024)
 
 ## 5.1.0 (April 11 2024)
 - Feat: Updated native SDKs to their latest versions (Android: 4.2.4, iOS: 5.0.2)
+- Note: The package available for download was rebuilt with Android SDK [5.0.2](/sdk/android/v6/release-notes/#502-april-19-2024) and uploaded on April 24 2024, so it also requires compileSdkVersion 34 (see 5.2.0)
 
 ## 5.0.0 (January 10 2024)
 - Feat: Updated native SDKs to their latest versions (Android: 4.2.1, iOS: 5.0.0)
 - Breaking: \[iOS\] Bitcode is not present in the resulting binaries any more
+
+## 4.1.0 (December 6 2023)
+- Feat: Updated native SDKs to their latest versions (Android: [4.2.1](/sdk/android/v6/release-notes/#421-november-14-2023), iOS: [4.1.0](/sdk/ios/v6/release-notes/#410-october-27-2023))
 
 ## 4.0.0 (October 2 2023)
 - Feat: Updated native SDKs to their latest versions (Android: [4.0.1](/sdk/android/v6/release-notes/#401-september-30-2023), iOS: [4.0.1](/sdk/ios/v6/release-notes/#401-september-30-2023))
@@ -70,6 +78,7 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 
 ## 3.3.0 (September 4 2023)
 - Feat: Updated native SDKs to their latest versions (Android: 3.10.0, iOS: 3.8.0)
+- Change: \[Android\] Default VideoMode is now V3 (was None)
 - Feat: Add new API to manually trigger view hierarchy capturing. Multiple view hierarchies support.
 
 ## 3.2.0 (April 12 2023)
@@ -84,7 +93,7 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 ## 3.0.4 (January 31 2023)
 - Feature: Update native SDKs to the latest versions (Android: 3.4.0, iOS: 3.3.2)
 
-## 3.0.3 (November 25 2022)
+## 3.0.3 (December 26 2022)
 - Feature: Update native SDKs to the latest versions (Android: 3.1.0, iOS: 3.3.2)
 - Feature: On iOS, captured video is now brighter than before and should be aligned (in brightness) with actual picture on real device
 
@@ -99,6 +108,7 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 - Feature: Update native SDKs to the latest versions (Android: 3.0.0, iOS: 3.0.0)
 - Note: Please refer to the underlying SDKs release notes to get the detailed list of changes: [Android](/sdk/android/v6/release-notes/#300-august-19-2022) / [iOS](/sdk/ios/v6/release-notes/#300-september-1-2022)
 - Note: On iOS, “OSLog.framework” needs to be added to your project with Bugsee in Xcode into “Frameworks, Libraries and Embedded Content” to fix this. This is required as now Bugsee is able to intercept OSLog-based logged data.
+- Note: The package available for download was rebuilt on November 3 2022 with Android SDK [3.0.1](/sdk/android/v6/release-notes/#301-october-26-2022) and iOS SDK [3.1.1](/sdk/ios/v6/release-notes/#311-october-25-2022), with which OSLog.framework is optional (see 3.0.1)
 
 
 ## 2.0.3 (August 16 2022)
@@ -106,9 +116,6 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 
 ## 2.0.2 (June 1 2022)
 - Feature: Updated native Android SDKs to their latest version. Several race conditions are fixed
-
-## 2.0.1 (May 11 2022)
-- Feature: Update native SDKs to the latest versions (Android: 2.1.2, iOS: 2.1.7)
 
 ## 2.0.0 (Mar 23 2022)
 - Feature: Update native SDKs to the latest versions (Android: 2.0.7, iOS: 2.1.1)
@@ -126,9 +133,6 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 - Fix: Missing ClearAllAttributes API on Android
 - Feature: Update native iOS SDK to the latest version
 
-## 1.7.4 (Aug 31 2020)
-- Feature: Update native SDKs to the latest versions
-
 ## 1.7.3 (Jun 15 2020)
 - Fix: Build failure for Unity 2019+
 
@@ -140,6 +144,7 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 
 ## 1.7.0 (March 27 2020)
 - Feature: Improve backward compatibility with older versions of Unity and .NET
+- Note: \[Android\] VideoMode.V4 is compiled only when `BUGSEE_VIDEO_V4` is defined
 - Feature: Update native SDKs to their latest versions (Android: 1.17.3, iOS: 1.25.3)
 
 ## 1.6.2 (December 12 2019)
@@ -180,9 +185,15 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 ## 1.3.0 (Dec 11 2018)
 - Update: Native SDKs are updated to their latest versions (contains fixes for known issues)
 
-## 1.2.10 (Oct 26 2018)
+## 1.2.11 (Oct 26 2018)
 - Feature: attachments are supported now both on iOS and Android platforms [read more](/sdk/unity/v6/custom/)
 - Fix: handle exceptions, thrown from worker threads, properly
+- Fix: \[Android\] Unhandled exceptions that Unity catches and logs on the main thread are now reported
+- Change: \[Android\] Default VideoMode is now None (was V3)
+- Updated native SDK: Android SDK 1.13.3 (iOS SDK 1.18.15 is unchanged)
+
+## 1.2.10 (Oct 8 2018)
+- Fix: On Unity versions before 5.4, the same exception no longer gets a different signature every time (a random value was part of it)
 
 ## 1.2.9 (Sep 24 2018)
 - Update iOS to 1.18.15 to fix iOS12 crash when collecting extended crash data
@@ -198,8 +209,9 @@ This page documents Bugsee Unity SDK **6.x**, the current stable release. The ne
 - Feature: Video on Android is now disabled by default
 - Updated native SDK: iOS 1.18.0 and Android SDK 1.11.8
 - Minor bug fixes
+- Note: The package available for download was rebuilt on Aug 27 2018 with iOS SDK 1.18.11 and Android SDK 1.12.9; apart from its version number it is identical to 1.2.8
 
-## 1.2.6 (Mar 9 2018)
-- Updated native SDK: iOS 1.17.20
+## 1.2.6 (Mar 14 2018)
+- Updated native SDK: iOS 1.17.20 and Android SDK 1.11.6
 - Feature: VideoScale option [read more](/sdk/unity/v6/configuration/)
 - Minor bug fixes

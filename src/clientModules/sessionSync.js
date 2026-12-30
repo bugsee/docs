@@ -11,6 +11,7 @@ const FRAME_STYLE = {
   'pointer-events': 'none',
 };
 const FRAME_ID = 'bgs__SyncFrame';
+const APP_ORIGIN = 'https://app.bugsee.com';
 
 // MD5 implementation for Gravatar
 // Source: http://www.myersdaily.org/joseph/javascript/md5-text.html
@@ -46,23 +47,23 @@ function generateGravatar(email, options) {
   return base + md5(email) + '?' + params.join('&');
 }
 
+import {updateSupportChatVisitor} from './supportChat';
+
+// The name and organization come from the user's profile: show them as text, never as markup
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, function (c) {
+    return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+  });
+}
+
 let initialized = false;
 
 export function onRouteDidUpdate() {
   if (typeof window === 'undefined' || initialized) return;
   initialized = true;
 
-  var Tawk_API = window.Tawk_API || {};
-  window.Tawk_LoadStart = window.Tawk_LoadStart || new Date();
-  if (!window.Tawk_API_Ready) {
-    window.Tawk_API_Ready = new Promise(function (resolve) {
-      Tawk_API.onLoad = resolve;
-    });
-    window.Tawk_API = Tawk_API;
-  }
-
   var syncFrame;
-  var sessionData;
+  var sessionData = null;
   var msgChannel = new MessageChannel();
 
   msgChannel.port1.onmessage = onMessage;
@@ -80,7 +81,7 @@ export function onRouteDidUpdate() {
       syncFrame.id = FRAME_ID;
       syncFrame.name = FRAME_ID;
       syncFrame.title = 'Bugsee Sync Frame';
-      syncFrame.src = 'https://app.bugsee.com/frame.html';
+      syncFrame.src = APP_ORIGIN + '/frame.html';
       document.body.appendChild(syncFrame);
     } else {
       onFrameLoaded();
@@ -91,7 +92,8 @@ export function onRouteDidUpdate() {
     if (syncFrame) {
       syncFrame.contentWindow.postMessage(
         JSON.stringify({bgsEvt: 'setup', payload: {}}),
-        '*',
+        // Only the app may receive the channel the session comes back on
+        APP_ORIGIN,
         [msgChannel.port2]
       );
       notifyFrame('getsession');
@@ -100,6 +102,8 @@ export function onRouteDidUpdate() {
   }
 
   function onFrameError() {
+    // The app cannot be reached, so nobody can be identified from it
+    sessionData = {};
     updateSession();
   }
 
@@ -138,21 +142,14 @@ export function onRouteDidUpdate() {
 
     updateNavbar(isAuthenticated);
 
-    if (window.Tawk_API_Ready) {
-      window.Tawk_API_Ready.then(function () {
-        if (window.Tawk_API && window.Tawk_API.setAttributes) {
-          var attrs = {};
-          if (sessionData && sessionData.user) {
-            attrs.name = sessionData.user.name;
-            attrs.email = sessionData.user.email;
-          } else {
-            attrs.name = 'Guest';
-            attrs.email = ' ';
-          }
-          window.Tawk_API.setAttributes(attrs, function () {});
-        }
-      });
-    }
+    // Until the app has answered there is nothing to report: telling the chat "nobody" now would end a
+    // chat that was started while signed in
+    if (sessionData === null) return;
+    // A demo account is not a person to answer: the chat treats it as a guest
+    var user = isAuthenticated ? sessionData.user : null;
+    updateSupportChatVisitor(
+      user ? {name: user.name || '', email: user.email || '', id: user.chat_id || ''} : null
+    );
   }
 
   function updateNavbar(isAuthenticated) {
@@ -189,13 +186,13 @@ export function onRouteDidUpdate() {
       });
 
       var orgName = (sessionData.user.organization || sessionData.user.org || '');
-      var nameHtml = '<span class="navbar-user-name">' + (sessionData.user.name || 'Dashboard') + '</span>';
+      var nameHtml = '<span class="navbar-user-name">' + escapeHtml(sessionData.user.name || 'Dashboard') + '</span>';
       if (orgName) {
-        nameHtml += '<span class="navbar-user-org">' + orgName + '</span>';
+        nameHtml += '<span class="navbar-user-org">' + escapeHtml(orgName) + '</span>';
       }
 
       profileLink.innerHTML =
-        '<img src="' + avatarUrl + '" alt="" class="navbar-user-avatar" />' +
+        '<img src="' + escapeHtml(avatarUrl) + '" alt="" class="navbar-user-avatar" />' +
         '<span class="navbar-user-info">' + nameHtml + '</span>';
 
       // Insert before the color mode toggle

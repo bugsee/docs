@@ -23,11 +23,11 @@ it is recorded:
 
 | Page | Covers |
 | --- | --- |
-| [Video and touches](/sdk/ios/privacy/video) | What is hidden automatically, `addSecureView:`, `bugseeProtectedView`, SwiftUI `bugseeProtect()`, secure rectangles, WebView elements, blackout, lower-detail capture. |
+| [Video and touches](/sdk/ios/privacy/video) | What is hidden automatically, `addSecureView:`, `bugseeProtectedView`, SwiftUI `bugseeProtect()`, secure rectangles, WebView elements, blackout, lower-detail capture, leaving the video out of a single report. |
 | [Console logs](/sdk/ios/privacy/logs) | Turning log capture off, the minimum log level, log filters. |
 | [Network](/sdk/ios/privacy/network) | The built-in network sanitizer, network filters, body size limits. |
 | [Breadcrumbs](/sdk/ios/privacy/breadcrumbs) | The breadcrumb filter, notification extras, what blackout suppresses. |
-| [Report](/sdk/ios/privacy/report) | Editing or stripping report fields, attributes, labels and attachments before upload. |
+| [Report](/sdk/ios/privacy/report) | Editing or stripping report fields, attributes, labels and attachments before upload, and leaving out the video. |
 | [Cleanup](/sdk/ios/privacy/cleanup) | Deleting what Bugsee has stored on the device. |
 
 ## Reports waiting on the device

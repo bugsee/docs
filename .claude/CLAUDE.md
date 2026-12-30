@@ -52,7 +52,7 @@ All markdown content, organized by section:
   - `sessionSync.js` — iframe session sync with app.bugsee.com, Gravatar, auth UI
   - `tokenReplacer.js` — Replaces `<your_app_token>` in code blocks from cookies
   - `mobileTable.js` — Adds `data-title` attributes for responsive tables
-  - `chatLink.js` — Tawk.to chat toggle handler
+  - `chatLink.js` — footer "Chat" link opens the support chat; `supportChat.js` loads the widget (pinned CDN file + SRI)
   - `aiPageActions.js` — "Copy page" split button: copy raw markdown, view as markdown, open in ChatGPT/Claude
 
 ### Build Pipeline (`scripts/`)
@@ -76,4 +76,4 @@ All markdown content, organized by section:
 - **Navigation**: Defined in `sidebars.ts` — new pages must be added there
 - **Search**: Local client-side via `@easyops-cn/docusaurus-search-local`
 - **Raw Markdown**: Every page is available as `.md` at its URL (e.g., `/sdk/ios/installation.md`) for AI agent consumption
-- **Node**: Requires Node.js >= 20.18.1
+- **Node**: Requires Node.js 20.x (20.19.0 or later), or 22.12.0 and later (21.x is not supported)

@@ -6,7 +6,7 @@ slug: "/sdk/flutter/v9/manual"
 ---
 
 :::caution[Previous version]
-This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta, not yet published to pub.dev: see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
+This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta (`10.0.0-beta.1`, a prerelease on pub.dev): see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
 :::
 
 ## Report view
@@ -42,4 +42,12 @@ try {
 } catch (ex, st) {
     Bugsee.logException(ex, st);
 }
+```
+
+## View hierarchy
+
+By default Bugsee captures the view hierarchy when a report is created (the `viewHierarchyEnabled` launch option, see [Configuration](/sdk/flutter/v9/configuration/)). You can also capture it at a specific moment. Each call adds a snapshot of the current screen to the current recording, timestamped like any other event, so a report includes it when the snapshot falls within the recorded period (see `maxRecordingTime`). The call does nothing while Bugsee is not launched or `viewHierarchyEnabled` is `false`.
+
+```dart
+await Bugsee.captureViewHierarchy();
 ```

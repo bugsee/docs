@@ -13,6 +13,109 @@ Release history for Bugsee Unity SDK 7.x, the package `com.bugsee.unity`. Lookin
 
 Each release lists the native SDKs it is built on. Their own changes are in the native SDK release notes: [Android](/sdk/android/release-notes) and [iOS](/sdk/ios/release-notes).
 
+## 7.0.0-beta.4 (December 9, 2026)
+
+The fourth beta of the 7.x line. It moves to Bugsee Android SDK 7.7.0 and Bugsee iOS SDK 7.2.0, lets a report leave its video out, and caps report attachments. Several native changes alter what a report sends or how it is grouped: read **Behavior changes** before you upgrade. It is a beta: it can contain rough edges, and the API can change in later betas.
+
+**Breaking changes**
+
+- **Code that implements `IReport` or `IBugseeNativeBridge` itself** must add the new `IReport.VideoIncluded` property, and `IBugseeNativeBridge.Upload` takes an `options` argument. Code that only calls the SDK is not affected: the existing `Bugsee.Upload` overloads are unchanged.
+
+**Behavior changes**
+
+- **iOS: the report handler is no longer called on the main thread by the SDK** (iOS SDK 7.2.0). The package queues it to Unity's main thread, as on Android, so your handler still runs on Unity's main thread. It now waits while Unity's loop is paused (in the background), and it is skipped if it cannot start within the SDK's 30 seconds. Hang reports, which the handler did not see before, now reach it once the hang is over, if that is within 30 seconds.
+- **A report keeps at most 5 attachments, of at most 3 MB each, however they were added** (Android SDK 7.7.0, iOS SDK 7.2.0). An attachment past the fifth or over 3 MB (and on iOS an empty one) is dropped, and the SDK logs a warning naming it. Before, Android and the iOS report handler took up to 1000 attachments per report with no size limit, and an iOS report from `CreateReport` kept at most 3. On Android, a report handler's `AddAttachmentFile` and `AddAttachmentBytes` now return `null` for an attachment that is refused. Keep each report to 5 attachments of at most 3 MB each.
+- **Android: reports the SDK raises itself (ANR, hang, app exit, anomaly and similar) get a stable exception name, `Bugsee<Kind>Exception`** (Android SDK 7.7.0). Existing dashboard issues for these reports regroup once after the upgrade, so expect some new issues next to the old ones for the same problem. Managed exceptions are not affected.
+- **Android: a report from `CreateReport` is not sent when the SDK is not launched at `Upload(report)`** (Android SDK 7.7.0). The SDK refuses to make the report, and the Unity console logs the error `[Bugsee] CreateReport failed: the SDK made no report (it refuses one while it is not launched).` Call `Upload(report)` only while the SDK is launched.
+- **Android: reports include the app's requested permissions** (Android SDK 7.7.0). `app.permissions` lists each permission the manifest requests and whether it is granted, keyed by the full permission name with `.` replaced by `:`, such as `android:permission:CAMERA`. Earlier SDKs meant to send them, but a lookup bug left them out.
+- **Android: kills by the Android 17 Memory Limiter are reported** as `AppExit::MemoryLimit` exits, through the new `DetectAndReportExitMemoryLimit` option, which is on by default (see **Added**). Also new in Android SDK 7.7.0: exit reasons the SDK does not recognize are reported as `AppExit::Unknown` when `DetectAndReportExitUnknown` is on. It is off by default, but an app that turned it on can get exit reports it did not get before.
+
+**Added**
+
+- **Leave the video out of one report** (both platforms). `IReport.VideoIncluded` (`true` by default) on a report from `CreateReport` and on the report a report handler receives, and the new `ReportOptions.VideoIncluded` key (`"videoIncluded"`, a `bool`), read by `Bugsee.LogException(exception, options)` and by a new overload `Bugsee.Upload(summary, description, severity, labels, options)`. Everything else in the report is kept, and the report lists the video as absent with the reason `excluded_by_app`. Only that report's video is left out: frames already captured are not redacted.
+- **`ReportOptions.SkipFrames`** names the existing `skipFrames` key.
+- **`AndroidLaunchOptions.DetectAndReportExitMemoryLimit`** and `Options.DetectAndReportExitMemoryLimit` (`com.bugsee.option.detect.exit.memory_limit`, Android only, default `true`): reports a kill by the Android 17 Memory Limiter as an `AppExit::MemoryLimit` exit. It needs `DetectAndReportExit`, which is on by default. Set it to `false` to turn those reports off.
+
+**Changed**
+
+- **Native SDKs moved to Bugsee Android SDK 7.7.0** (`bugsee-android`, `bugsee-android-ndk` and the optional `bugsee-android-feedback`) **and Bugsee iOS SDK 7.2.0**. See their release notes: [Android 7.7.0](/sdk/android/release-notes#770-december-7-2026) and [iOS 7.2.0](/sdk/ios/release-notes#720-december-7-2026). Besides the behavior changes above, on Android URL credentials, tokens, query strings and fragments are now removed from exception messages in `crash.json`.
+- **iOS: `Bugsee.LogException` passes `videoIncluded`** to the iOS SDK, with the package's domain and `skipFrames`. The one-time warning about the dropped `labels`, `includeVideo` and `mergingRules` keys now points to `videoIncluded`: `includeVideo` is an older name that neither SDK reads.
+- **Android: a network event filter's reply that would come more than 10 seconds after the SDK asked is withheld**, as the log filter's already was, and the package logs a warning. The Android SDK has dropped that event by then, and a late reply (for example from a filter queued behind a paused Unity loop) could have been applied to another request's event.
+
+**Deprecated**
+
+- **`AndroidLaunchOptions.CaptureLogsUseAllSources`** and `Options.CaptureLogsUseAllSources` are marked `[Obsolete]`. Android SDK 7.7.0 deprecated the option and does nothing with it (the key is still accepted). Remove it from your launch options.
+
+**Fixed**
+
+- **iOS: a shorter wait after a launch that ended before the app became active** (iOS SDK 7.2.0). The next launch blocks the main thread for at most about half a second, and for up to about 8 seconds only after two such launches in a row. With iOS SDK 7.1.0 (7.0.0-beta.1 to 7.0.0-beta.3) it could block for up to about 8 seconds after one such launch.
+- **iOS: a crash reported with `LogUnhandledException` while a launch waits for the app to become active** is stored and reported at the next launch (iOS SDK 7.2.0). Nothing is stored while crash reporting is off.
+
+**Known issues**
+
+- Handled managed exceptions in a Release IL2CPP build on Android without IL2CPP line information stay unsymbolicated (no file and line) when the symbols are Public (symbol table only). Use Debugging symbols plus the IL2CPP line map. Development builds send no addresses on Android, and Debugging symbols do not change that. See [Symbolication: Android](/sdk/unity/symbolication/android#public-and-debugging-symbols).
+- Switching the symbol level from Public to Debugging for the same `libil2cpp.so` build id may leave frames raw on the dashboard. This is open and under investigation ([issue 263](https://github.com/bugsee/bugsee-unity/issues/263)).
+- iOS: the next launch after two launches in a row that ended before the app became active may still block the main thread for up to about 8 seconds (see **Fixed**). The SDK's hang detector does not report that wait. Normal Unity launches do not hit it, because the SDK starts while the app is active. The opt-in iOS native early launch starts the SDK before the app is active, so an app that uses it can hit this.
+- A report handler that throws does not drop the report, and is not a redaction boundary ([bugsee-unity#293](https://github.com/bugsee/bugsee-unity/issues/293)). See [Privacy: Report](/sdk/unity/privacy/report).
+
+**Compatibility**
+
+- Unity 2021.3 or later. iOS 15.0 or later, Android API 21 or later.
+- Android: Bugsee Android SDK 7.7.0 (with `bugsee-android-ndk` 7.7.0), Bugsee Gradle plugin 4.1.1.
+- iOS: Bugsee iOS SDK 7.2.0.
+- `bugsee-cli` 0.9.0.
+
+## 7.0.0-beta.3 (December 4, 2026)
+
+The third beta of the 7.x line. It reworks the managed view hierarchy: object names are now an opt-in, the tree and the 3D scene are read in one walk, and the tree is limited by time instead of a 1500-node cap. It ships with Bugsee Android SDK 7.6.1 and Bugsee iOS SDK 7.1.0, as 7.0.0-beta.2 did. It is a beta: it can contain rough edges, and the API can change in later betas.
+
+**Breaking changes**
+
+- **`CaptureSceneGraph` was reworked, and the managed view hierarchy no longer sends object names by default.** The `SceneGraphCapture` values now choose names and positions independently:
+
+  | Value | Positions (2D `bounds` and the `scene` block) | Object and scene names |
+  | --- | --- | --- |
+  | `Scene` (the default) | Yes | No |
+  | `SceneWithNames` (was `All`) | Yes | Yes |
+  | `Structure` | No | No |
+  | `StructureWithNames` (was `NamesOnly`) | No | Yes |
+  | `None` | No managed tree | |
+
+  The members `NamesOnly` and `All` are removed, so code that names them no longer compiles: replace them as listed. The stored strings `"NamesOnly"` and `"All"` (set through `SetCustomOption`) are still read as `StructureWithNames` and `SceneWithNames`, and the numbers are kept (`StructureWithNames` is 1, `SceneWithNames` is 2), so a value stored as a string, or as a `SceneGraphCapture` number (for example in a serialized field), still means what it did. Only an omitted option changes meaning: it used to send names and now does not. At the default `Scene`, the SDK reads no GameObject or scene name from the engine: a node is identified by its class (`class_name`), its component list and its `id`, and a loaded scene is a `Scene` node without its name. To keep names, set `CaptureSceneGraph = SceneGraphCapture.SceneWithNames` (or `StructureWithNames`). Reading a name allocates a string per object on the main thread, so a capture with names reads less of a large scene in its time window. Names are also free text that a game can fill at run time (a player's name, a room, user content), and by default none of it is collected. See [How much of the scene is sent](/sdk/unity/view-hierarchy#how-much-of-the-scene-is-sent).
+- **A node's `class_name` is the component that says best what the object is, not its first component**, at every `CaptureSceneGraph` level. The rank is: a script from outside Unity's namespaces (your own scripts and those of third-party assets), then a uGUI control (a type derived from `Selectable`, such as `Button`, `Toggle` or `Slider`), then any other component, then a `MeshFilter`. A mesh object now reads `MeshRenderer` instead of `MeshFilter`, a button `Button` instead of `Image`, and an object with your `PlayerController` reads `PlayerController`. An object with no component besides its transform and `CanvasRenderer` is still `RectTransform` or `GameObject`. `options.components` still lists the component type names in their order. Adjust anything that matched on the old value of `class_name`, such as a saved search or a script that reads the report's view tree.
+
+**Added**
+
+- **`"names_omitted": true` on the root node** of a managed view hierarchy captured without object names. It tells the dashboard that names were not captured, so it can say how to turn them on instead of showing objects that look nameless. A tree captured with names carries no marker, and an older viewer ignores it.
+
+**Changed**
+
+- **The tree is no longer cut at 1500 nodes.** Time is its limit, with a ceiling of 8000 nodes and 24 levels, whichever comes first, and a cut is marked `truncated` on the node where it happened, as before. A larger tree makes a larger report: a capture at the ceiling is about 0.8 to 0.9 MB of JSON.
+- **The tree and the 3D scene are read in one walk, so every box in the `scene` block has its node in the tree** under the same `id`. In 7.0.0-beta.2 the scene was read after the tree, and many boxes had no node, so clicking them in the viewer selected nothing. A cut (time, the node ceiling, the depth limit, or a pause) now leaves the same objects out of both: the tree marks the node `truncated`, and the scene says it is `truncated`, or `skipped` when it holds no object. The walk lists every root object of every scene first and then reads their subtrees, the smallest first, so one big root object no longer takes the time from the others. The children of every node keep their hierarchy order. The trade-off: a scene too large for the time window can carry fewer 3D objects than before, only those whose node the walk reached.
+- **The walk takes 5% of a frame, and up to 10% when the rest of the scene needs it** to be read by its deadline. A scene estimated to fit at 5% stays at 5%. The 10% is a fixed limit, not an option.
+- **At a pause** (a manual report's native screen), the capture takes at most 25 ms of the main thread, for the tree and the scene together. What it does not reach is marked `truncated`.
+- **The walk does less for each object it reads**, so more of a large scene fits into its time window.
+- **The capture allocates about half the memory it did, and writes its JSON several times faster**, with the same output. The buffers of a capture of ordinary size (at most about 1.1 MB) are kept for the next capture, and dropped after 30 seconds without one or on `Application.lowMemory`.
+- **The first capture after a cold start is faster.** When a launch turns the managed view hierarchy on, the package writes a small made-up capture once on a pool thread to warm its code up. Nothing of it is kept.
+
+**Fixed**
+
+- **The 3D scene is no longer empty or left out when the tree used up the capture's time.** In 7.0.0-beta.2 the tree could take the whole time window, so on a slower phone a report could carry a truncated tree and no scene objects, and the viewer's 3D scene was empty. The single walk above fixes this.
+
+**Known issues**
+
+- Handled managed exceptions in a Release IL2CPP build on Android without IL2CPP line information stay unsymbolicated (no file and line) when the symbols are Public (symbol table only). Use Debugging symbols plus the IL2CPP line map. Development builds send no addresses on Android, and Debugging symbols do not change that. See [Symbolication: Android](/sdk/unity/symbolication/android#public-and-debugging-symbols).
+- Switching the symbol level from Public to Debugging for the same `libil2cpp.so` build id may leave frames raw on the dashboard. This is open and under investigation ([issue 263](https://github.com/bugsee/bugsee-unity/issues/263)).
+- After an iOS launch that ended before the app became active, the next launch may block the main thread for up to about 8 seconds while the crash report uploads. The fix is in the native iOS SDK and is not released yet. Normal Unity launches do not hit it, because the SDK starts while the app is active. The opt-in iOS native early launch starts the SDK at app launch, before the app is active, so an app that uses it can hit this.
+- A report handler that throws does not drop the report, and is not a redaction boundary ([bugsee-unity#293](https://github.com/bugsee/bugsee-unity/issues/293)). See [Privacy: Report](/sdk/unity/privacy/report).
+
+**Compatibility**
+
+- Unity 2021.3 or later. iOS 15.0 or later, Android API 21 or later.
+- Android: Bugsee Android SDK 7.6.1 (with `bugsee-android-ndk` 7.6.1), Bugsee Gradle plugin 4.1.1.
+- iOS: Bugsee iOS SDK 7.1.0.
+- `bugsee-cli` 0.9.0.
+
 ## 7.0.0-beta.2 (November 27, 2026)
 
 The second beta of the 7.x line. It adds the 3D scene to the view hierarchy and moves the Android SDK to 7.6.1. It ships with Bugsee Android SDK 7.6.1 and Bugsee iOS SDK 7.1.0. It is a beta: it can contain rough edges, and the API can change in later betas.

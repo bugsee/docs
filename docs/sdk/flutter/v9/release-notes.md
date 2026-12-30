@@ -6,8 +6,14 @@ slug: "/sdk/flutter/v9/release-notes"
 ---
 
 :::caution[Previous version]
-This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta, not yet published to pub.dev: see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
+This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the current stable release. The new **10.x** SDK is a rewrite for the Bugsee 7.x native SDKs and is in beta (`10.0.0-beta.1`, a prerelease on pub.dev): see [Migrating from 9.x to 10.x](/sdk/flutter/migration/) to evaluate it, or the [10.x overview](/sdk/flutter/overview/).
 :::
+
+## 9.0.5 (December 1 2026)
+- Fix: \[Android\] The plugin no longer uses `jcenter()`, which Gradle 9 removed. An app on Flutter 3.50 (Gradle 9, AGP 9) failed to build with `Could not find method jcenter()`. The plugin now resolves its dependencies from Google and Maven Central.
+- Feat: Updated the native iOS SDK to [6.3.2](/sdk/ios/v6/release-notes/#632-august-20-2026). The Android SDK stays at [6.0.4](/sdk/android/v6/release-notes/#604-june-22-2026).
+- Change: \[iOS\] iOS SDK 6.3.2 no longer captures `os_log` and `Logger` entries: the `CaptureOSLogs` option is still accepted but has no effect. The plugin never turns that option on, so reports change only for an app that set it with `setCustomOption`. Dart `print` in the app started from `Bugsee.launch(appRunCallback: ...)` is still recorded through `Bugsee.log`. See [Logs](/sdk/flutter/v9/logs/).
+- No API changes.
 
 ## 9.0.4 (August 18 2026)
 - Feat: Updated native SDKs to their latest versions (Android: [6.0.4](/sdk/android/v6/release-notes/#604-june-22-2026), iOS: [6.3.1](/sdk/ios/v6/release-notes/#631-july-31-2026))
@@ -18,8 +24,8 @@ This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the curre
 ## 9.0.2 (March 20 2026)
 - Feat: Updated native SDKs to their latest versions (Android: [6.0.2](/sdk/android/v6/release-notes/#602-march-11-2026), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
 
-## 9.0.0 (March 6 2026)
-- Feat: Updated native SDKs to their latest versions (Android: [6.0.0](/sdk/android/v6/release-notes/#600-december-9-2025), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
+## 9.0.1 (March 6 2026)
+- Feat: Updated native SDKs to their latest versions (Android: [6.0.1](/sdk/android/v6/release-notes/#601-march-6-2026), iOS: [6.1.2](/sdk/ios/v6/release-notes/#612-march-4-2026))
 - Breaking: \[iOS\] Minimum deployment target is iOS 12.0
 - Breaking: \[Android\] Bugsee SDK is now built with Android SDK version 35, hence requires compileSDKVersion 35
 - Breaking: \[Android\] AGP 8.6.0 or newer is now required
@@ -92,6 +98,14 @@ This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the curre
 ## 8.0.0 (January 15 2024)
 - Feat: Updated dependencies to their latest versions
 - Breaking: Minimal supported Dart SDK version is now 3.0.0
+
+## 7.1.1 (March 17 2025)
+- Feat: Updated native SDKs to their latest versions (Android: [5.7.2](/sdk/android/v6/release-notes/#572-march-17-2025), iOS: [5.5.5](/sdk/ios/v6/release-notes/#555-february-13-2025))
+- Fix: More reliable stack trace capture
+
+## 7.1.0 (February 24 2025)
+- Feat: Updated native SDKs to their latest versions (Android: [5.7.0](/sdk/android/v6/release-notes/#570-february-12-2025), iOS: [5.5.5](/sdk/ios/v6/release-notes/#555-february-13-2025))
+- Note: Maintenance release of the 7.x line for apps on Dart 2.12 and later; 8.0.0 and later require Dart 3.0
 
 ## 7.0.0 (December 25 2023)
 - Feat: Updated native SDKs to their latest versions (Android: 4.2.1, iOS: 5.0.0)
@@ -171,6 +185,12 @@ This page documents Bugsee Flutter SDK **9.x** (`bugsee_flutter` 9.x), the curre
 
 ## 3.0.1 (May 16 2022)
 - Feat: Flutter 3 support
+- Feat: Updated native SDKs (Android: 2.1.2, iOS: 2.1.7)
+- Fix: Add the missing iOS platform declaration to the package
+
+## 3.0.0 (May 16 2022)
+- Feat: Flutter 3 support (Android: 2.1.0, iOS: 2.1.5)
+- Note: The package does not declare the iOS platform, so the plugin is not registered on iOS. Use 3.0.1 or later
 
 ## 2.1.2 (April 18 2022)
 - Feat: Update underlying SDKs to their latest versions

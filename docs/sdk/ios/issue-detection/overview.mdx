@@ -17,7 +17,7 @@ Crash and exit detection are on by default. The other detectors are off until yo
 | Detector | What it observes | Option key | `BugseeOptions` property | Default |
 | --- | --- | --- | --- | --- |
 | [Crashes](/sdk/ios/issue-detection/crashes) | Fatal signals, Mach exceptions, uncaught Objective-C and C++ exceptions. Reported on the next launch | `BugseeOptionDetectAndReportCrash` | `crashReport` | On |
-| [Early crashes](/sdk/ios/issue-detection/crashes#early-crashes) | A launch that ended before the app became active. The next launch sends the waiting reports before `launch` returns | `BugseeOptionDetectAndReportEarlyCrash` | `appLaunchCrashDetection` | On |
+| [Early crashes](/sdk/ios/issue-detection/crashes#early-crashes) | A launch that ended before the app became active. The next launch starts sending the waiting reports before `launch` returns | `BugseeOptionDetectAndReportEarlyCrash` | `appLaunchCrashDetection` | On |
 | [Exits](/sdk/ios/issue-detection/exits) | Out-of-memory terminations in the foreground and in the background, inferred across launches | `BugseeOptionDetectAndReportExit` | `detectAppExit` | On |
 | [Crash Report Extension](/sdk/ios/issue-detection/crash-report-extension) | On iOS 27 and later, the launch watchdog (`0x8badf00d`) and memory-limit (jetsam) terminations, with the stack of every thread | None: added as an extension target | — | Not installed |
 | [Hangs](/sdk/ios/issue-detection/hangs) | The main thread not responding for 3, 5 or 10 seconds | `BugseeOptionDetectAndReportHang` | — | Off |

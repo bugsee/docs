@@ -18,7 +18,7 @@ what must not leave the device. Two mechanisms do this:
 
 - **The report handler** sees every report, whatever filed it: the report dialog, `upload…`,
   `logError`, `logException`, a crash recovered on the next launch. It can change every field,
-  attribute, label and attachment.
+  attribute, label and attachment, and leave the video out of the report.
 - **The report-fields delegate methods** see only reports filed from the built-in report dialog,
   and only their summary, description, severity and labels. Use them to pre-fill the dialog or
   to post-process what the user typed.
@@ -67,9 +67,9 @@ Set the handler before `launchWithToken:`, so that it also sees the crashes reco
 
 ```swift
 final class PrivacyReportHandler: NSObject, BugseeReportHandler {
-    func onAfterReportCreated(_ report: BugseeReport,
-                              isTerminating: Bool,
-                              completion: @escaping BugseeEmptyBlock) {
+    nonisolated func onAfterReportCreated(_ report: BugseeReport,
+                                          isTerminating: Bool,
+                                          completion: @escaping BugseeEmptyBlock) {
         // Strip what the user may have typed into the dialog
         // (redact(_:) stands for your own redaction code)
         report.email = nil
@@ -102,6 +102,7 @@ What you can change on the report:
 | `labels`, `addLabel:`, `addLabels:`, `clearLabels` | Assigning `labels` replaces the whole set. |
 | `attributes`, `getAttribute:`, `setAttribute:withValue:`, `removeAttribute:`, `clearAllAttributes` | The report's own attributes. A `nil` value removes the attribute. |
 | `attachments`, `addAttachment:`, `clearAttachments` | `clearAttachments` also removes attachments set on a `BugseeExtendedReport`. Attachments your delegate returns afterwards are still added. |
+| `videoIncluded` | `NO` leaves the video out of this report and keeps everything else. It does not redact the captured frames, which a later report can still include. See [Leave the video out of a report](/sdk/ios/privacy/video#leave-the-video-out-of-a-report). |
 
 Call `completion` once, when you are done; changes made after it are ignored. A callback may be
 called again for a report recovered after a crash, so make a second run harmless. The callbacks,

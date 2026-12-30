@@ -95,7 +95,7 @@ _Create_ means Bugsee creates an item when an issue is pushed. _Update_ means la
 |[Splunk](providers/splunk/)|✓|— <sup>8</sup>|—|—|Personal token|
 |[TargetProcess](providers/targetprocess/)|✓|✓|✓|—|Basic, Personal token|
 |[Teamwork Projects](providers/teamwork_projects/)|✓|✓|✓|—|Personal token|
-|[Trello](providers/trello/)|✓|✓ <sup>9</sup>|✓|—|Personal token|
+|[Trello](providers/trello/)|✓|✓ <sup>9</sup>|✓|—|OAuth|
 |[Visual Studio Team Services](providers/vsts/)|✓|✓ <sup>10</sup>|✓|—|Personal token|
 |[Wrike](providers/wrike/)|✓|✓|✓|—|Personal token, OAuth|
 |[YouTrack](providers/youtrack/)|✓|✓|✓|—|Personal token|

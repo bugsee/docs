@@ -229,6 +229,7 @@
         "backgrounded",
         "toggleable",
         "jank",
+        "jcenter",
         "finalizer",
         "analysed",
         "appserver",
@@ -327,6 +328,13 @@
         "libmonobdwgc",
         "libmono",
         "dsymutil",
-        "readelf"
+        "readelf",
+        "nonisolated",
+        "AARRGGBB",
+        "dynamicanimation",
+        "kfun",
+        "klibs",
+        "stdlib",
+        "subpackages"
     ]
 }

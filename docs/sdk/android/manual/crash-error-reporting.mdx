@@ -18,8 +18,10 @@ This page covers the cases where you report something yourself: handled errors, 
 
 ```java
 static void logException(Throwable ex);
-static void logException(Throwable ex, Map<String, Object> options);   // type, severity, and extra params
+static void logException(Throwable ex, Map<String, Object> options);   // type, severity, and extra params (see ReportOptions)
 ```
+
+The `options` map is documented by `ReportOptions` (`Domain`, `SkipFrames`, and, since 7.7.0, `VideoIncluded`: `false` leaves the captured video out of this report, see [Leaving the video out of a report](/sdk/android/manual/bug-reporting#leaving-the-video-out-of-a-report)). The two-argument overload is not deprecated.
 
 <Tabs groupId="lang-android">
   <TabItem value="java" label="Java">

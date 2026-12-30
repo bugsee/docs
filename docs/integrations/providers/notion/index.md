@@ -38,11 +38,11 @@ Make sure you select both "Projects" and "Tasks" items in the next step to grant
 
 Next you will need to choose the Projects database.
 
-![Choose Team](wz_step2_oauth.png)
+![Choose the Projects database](wz_step2_oauth.png)
 
 Then you will need to choose the Tasks database.
 
-![Choose Team](wz_step3_oauth.png)
+![Choose the Tasks database](wz_step3_oauth.png)
 
 
 ## Configuration
@@ -52,7 +52,7 @@ There are no specific configuration steps for Notion. Refer to <a href="/integra
 
 ## Custom recipes
 
-## Field types
+Bugsee can fill the properties of your Notion databases with the help of [custom recipes](/integrations/recipes/recipes/). This section provides a few examples of using custom recipes specifically with Notion. For basic introduction, refer to custom recipe [documentation](/integrations/recipes/recipes/).
 
 You can find all the field types and their description in the official [Notion developer documentation](https://developers.notion.com/reference/property-object#rich-text)
 
