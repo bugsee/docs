@@ -3,10 +3,18 @@
 //
 // BUGSEE_SOURCE_MAPS is set by .github/workflows/deploy.yml:
 //   upload   deploys: stamp debug IDs, upload the maps, delete them
-//   dry-run  pull requests: check the setup; nothing is stamped or uploaded
+//   dry-run  pull requests: fail the build if the setup is broken; nothing is stamped or uploaded
 //   unset    local builds: no source maps
 const { bugseeRspackPlugin } = require('@bugsee/bundler-plugin-core');
 const { appToken } = require('../bugsee-app.json');
+
+// The message starts with a command line that lists every file, so only its end is printed.
+// The reason is in stderr.
+function warnSourceMaps(error) {
+  const summary = String(error?.message ?? error).split('\n')[0].slice(-200);
+  const reason = String(error?.stderr ?? '').trim().replace(/\s+/g, ' ').slice(-300);
+  console.log(`::warning::Bugsee source maps: ${summary} ${reason}`);
+}
 
 module.exports = function bugseeSourceMaps(_context, { release }) {
   const mode = process.env.BUGSEE_SOURCE_MAPS;
@@ -25,10 +33,9 @@ module.exports = function bugseeSourceMaps(_context, { release }) {
             appVersion: release,
             appBuild: release,
             dryRun: mode === 'dry-run',
-            // A failed upload must not block a deploy. Stack traces of that build stay minified.
-            // The message starts with a command line that lists every file, so only its end is printed.
-            onError: (error) =>
-              console.log(`::warning::Bugsee source maps: ${String(error?.message ?? error).split('\n')[0].slice(-200)}`),
+            // A failed upload must not block a deploy: stack traces of that build stay minified.
+            failOnError: mode === 'dry-run',
+            onError: warnSourceMaps,
           }),
         ],
       };
