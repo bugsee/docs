@@ -8,9 +8,11 @@
 // Production builds only: `npm start` serves hot-reloading dev code whose errors and reloads are
 // noise, and would pollute the real app's data with local development sessions.
 import ExecutionEnvironment from '@docusaurus/ExecutionEnvironment';
+import siteConfig from '@generated/docusaurus.config';
 
-// Public client app token (it ships in the browser bundle by design). The one place it is set.
-const BUGSEE_APP_TOKEN = 'e804ff6f-a7d3-4b3a-9b6f-c5105ada2d7b';
+// Comes from the BUGSEE_APP_TOKEN environment variable of the build (see docusaurus.config.ts). It still
+// ships in the browser bundle, as the SDK requires. Unset in local builds, so those do not report.
+const BUGSEE_APP_TOKEN = siteConfig.customFields?.bugseeAppToken;
 
 // Session replay masks all text and inputs and blocks media by default, which already hides what other
 // client modules inject per visitor: the signed-in name / org / avatar (sessionSync.js) and the visitor's
@@ -19,7 +21,7 @@ const BUGSEE_APP_TOKEN = 'e804ff6f-a7d3-4b3a-9b6f-c5105ada2d7b';
 // so a replay still shows which snippet was on screen.
 const BUGSEE_OPTIONS = { replay: { blockSelector: '.navbar-user-profile' } };
 
-if (ExecutionEnvironment.canUseDOM && process.env.NODE_ENV === 'production') {
+if (BUGSEE_APP_TOKEN && ExecutionEnvironment.canUseDOM && process.env.NODE_ENV === 'production') {
   import('@bugsee/bugsee')
     .then(({ launch }) => launch(BUGSEE_APP_TOKEN, BUGSEE_OPTIONS))
     .catch((error) => {

@@ -60,10 +60,21 @@ jobs:
         run: npx cspell "docs/**/*.md" "docs/**/*.mdx" --no-cache -c cspell.json
 
       - name: Build site
+        env:
+          # Used by the SDK on the site and by the source map upload.
+          BUGSEE_APP_TOKEN: ${{ secrets.BUGSEE_APP_TOKEN }}
+          # Deploys upload the source maps to Bugsee; pull requests only check the setup.
+          # See src/plugins/bugseeSourceMaps.js.
+          BUGSEE_SOURCE_MAPS: ${{ github.event_name == 'pull_request' && 'dry-run' || 'upload' }}
         run: |
           node scripts/sync-skills.mjs
           npm run build
           node scripts/copy-raw-markdown.mjs
+
+      # A published map hands out the site's source. The upload deletes the maps it sent;
+      # this also covers a dry run and a failed upload.
+      - name: Remove source maps
+        run: find build -name '*.map' -type f -delete
 
       - name: Configure AWS credentials (OIDC)
         if: github.event_name != 'pull_request'

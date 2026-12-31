@@ -5,6 +5,9 @@ import type * as Preset from '@docusaurus/preset-classic';
 // Wrapper SDKs share one layout: an installation page and a privacy section.
 const wrapperSdks = ['cordova', 'dotnet', 'flutter', 'kmp', 'react_native', 'xamarin'];
 
+// Release identity for the Bugsee SDK: the commit being built in CI, 'local' otherwise.
+const release = process.env.GITHUB_SHA?.slice(0, 7) ?? 'local';
+
 const config: Config = {
   title: 'Bugsee',
   tagline: 'Documentation',
@@ -34,15 +37,21 @@ const config: Config = {
   },
 
   headTags: [
-    // Release identity for the Bugsee SDK (see src/clientModules/bugseeSdk.js): the commit being built
-    // in CI, 'local' otherwise. Without it every report would show version 0.0.0.
-    { tagName: 'meta', attributes: { name: 'bugsee:app-version', content: process.env.GITHUB_SHA?.slice(0, 7) ?? 'local' } },
+    // Read by the Bugsee SDK (see src/clientModules/bugseeSdk.js). Without it every report would show
+    // version 0.0.0.
+    { tagName: 'meta', attributes: { name: 'bugsee:app-version', content: release } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://app.bugsee.com' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
     { tagName: 'link', attributes: { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: 'anonymous' } },
     { tagName: 'link', attributes: { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Inter:wght@400;500&display=swap' } },
     { tagName: 'meta', attributes: { name: 'google-site-verification', content: 'pSQYyObzOo2o2ch9t0rRUGMYzIsh7AfP50AK0PRVw5Q' } },
   ],
+
+  customFields: {
+    // App token for the Bugsee SDK (src/clientModules/bugseeSdk.js). CI sets it from a repository
+    // secret; without it the SDK does not start.
+    bugseeAppToken: process.env.BUGSEE_APP_TOKEN,
+  },
 
   clientModules: [
     './src/clientModules/sessionSync.js',
@@ -66,6 +75,7 @@ const config: Config = {
   ],
 
   plugins: [
+    ['./src/plugins/bugseeSourceMaps.js', { release }],
     [
       '@docusaurus/plugin-client-redirects',
       {
