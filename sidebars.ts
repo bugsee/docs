@@ -1765,7 +1765,7 @@ const sidebars: SidebarsConfig = {
             {
               type: "doc",
               id: "integrations/providers/aha/index",
-              label: "Aha",
+              label: "Aha!",
             },
             {
               type: "doc",
@@ -1821,7 +1821,7 @@ const sidebars: SidebarsConfig = {
             {
               type: "doc",
               id: "integrations/providers/hubspot/index",
-              label: "Hubspot",
+              label: "HubSpot",
             },
             {
               type: "doc",
@@ -1841,7 +1841,7 @@ const sidebars: SidebarsConfig = {
             {
               type: "doc",
               id: "integrations/providers/mantisbt/index",
-              label: "Mantis",
+              label: "MantisBT",
             },
             {
               type: "doc",

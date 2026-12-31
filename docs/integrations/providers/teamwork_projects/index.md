@@ -22,11 +22,11 @@ Start Bugsee integration wizard and select _"Personal token"_ authentication typ
 
 ![Select personal token](wz_step1_token.png)
 
-Provide valid host (URL to your Teamwork Projects, usually in form of ```https://<domain>.teamwork.com```). To obtain your site URL and api token look at the instructions below.
+Provide valid host (URL to your Teamwork Projects, usually in form of ```https://<domain>.teamwork.com```). To obtain your site URL and API token, look at the instructions below.
 
 ![Provide URL](wz_step2_token.png)
 
-Your URL can be found in the settings of your teamwork projects site. If you navigate to the settings tab on the top right corner of your site and click on general. Your main project settings will appear you will see your URL there under 'Site Address'. You use this when pinging the API.
+To find your site URL, open the settings of your Teamwork Projects site from the top right corner and select the _"General"_ tab. The URL is shown under _"Site Address"_.
 
 ![Site URL](site_url.png)
 
